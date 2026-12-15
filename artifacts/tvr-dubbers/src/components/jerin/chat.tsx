@@ -347,6 +347,18 @@ export function JerinChat({ model, thinking }: { model: string; thinking: boolea
           const d = await apiJson<{ messages: ServerMessage[]; running?: boolean }>(`/sessions/${id}`);
           if (recoverTokenRef.current !== token) return;
           if (!d.running || tooLong) return finish(d.messages);
+          // Still writing: the server saves her reply as she goes, so show what she has written so
+          // far instead of a blank bubble.
+          if (sessionIdRef.current === id) {
+            const mapped = d.messages.map(mapServerMessage);
+            const last = mapped[mapped.length - 1];
+            if (last && last.role === "model") {
+              mapped[mapped.length - 1] = { ...last, streaming: true, toolLabel: last.text ? undefined : label };
+            } else {
+              mapped.push({ key: uid(), role: "model", text: "", streaming: true, toolLabel: label });
+            }
+            setMessages(mapped);
+          }
         } catch {
           if (tooLong) return finish();
         }

@@ -781,25 +781,54 @@ router.post("/rocky/chat", requireAdmin, async (req: Request, res: Response): Pr
   const generated: JerinAttachment[] = [];
   let saved = false;
 
-  const saveModelMessage = async (): Promise<number | null> => {
-    if (saved) return null;
-    if (!fullText.trim() && !generated.length && !action) return null;
-    saved = true;
-    const [row] = await db
-      .insert(jerinMessagesTable)
-      .values({
-        sessionId,
-        role: "model",
+  // The reply is written to the database WHILE Jerin is writing it (a draft row that is updated every
+  // few seconds), not only at the end. If the browser is gone, or the server restarts or goes to sleep
+  // mid-reply, whatever she had written so far is still in the chat when you come back.
+  let draftId: number | null = null;
+  let persistChain: Promise<unknown> = Promise.resolve();
+  const writeModelRow = (): Promise<number> => {
+    const run = async (): Promise<number> => {
+      // Values are read when this runs (not when it is queued), so the last write always wins.
+      const values = {
         text: fullText.trim(),
-        attachments: generated.length ? generated : null,
+        attachments: generated.length ? [...generated] : null,
         action: action ?? null,
         sources: sources.length ? sources : null,
         thoughts: thoughtText.trim() ? thoughtText.trim().slice(0, 8000) : null,
         model,
-      })
-      .returning({ id: jerinMessagesTable.id });
+      };
+      if (draftId === null) {
+        const [row] = await db
+          .insert(jerinMessagesTable)
+          .values({ sessionId, role: "model", ...values })
+          .returning({ id: jerinMessagesTable.id });
+        draftId = row.id;
+      } else {
+        await db.update(jerinMessagesTable).set(values).where(eq(jerinMessagesTable.id, draftId));
+      }
+      return draftId;
+    };
+    const next = persistChain.then(run, run);
+    persistChain = next.catch(() => null);
+    return next;
+  };
+
+  let lastDraftMark = "";
+  const draftTimer = setInterval(() => {
+    if (saved || (!fullText.trim() && !generated.length && !action)) return;
+    const mark = `${fullText.length}|${thoughtText.length}|${generated.length}|${action ? 1 : 0}|${sources.length}`;
+    if (mark === lastDraftMark) return;
+    lastDraftMark = mark;
+    writeModelRow().catch((err) => logger.warn({ err }, "Could not save Jerin draft"));
+  }, 3000);
+
+  const saveModelMessage = async (): Promise<number | null> => {
+    if (saved) return null;
+    if (!fullText.trim() && !generated.length && !action) return null;
+    saved = true;
+    const id = await writeModelRow();
     await db.update(jerinSessionsTable).set({ updatedAt: new Date() }).where(eq(jerinSessionsTable.id, sessionId));
-    return row.id;
+    return id;
   };
 
   try {
@@ -1119,6 +1148,7 @@ router.post("/rocky/chat", requireAdmin, async (req: Request, res: Response): Pr
     if (!res.writableEnded) res.end();
   } finally {
     clearInterval(keepAlive);
+    clearInterval(draftTimer);
     clearTimeout(hardCap);
     if (runs.get(sessionId) === ac) runs.delete(sessionId);
   }
