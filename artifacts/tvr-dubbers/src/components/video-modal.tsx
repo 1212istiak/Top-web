@@ -250,7 +250,7 @@ function PlayerPanel({
         {/* Header */}
         <div className="p-4 pr-16 border-b border-white/50 dark:border-border flex justify-between items-center bg-white/40 backdrop-blur-3xl dark:bg-black/90 dark:backdrop-blur-none">
           <div>
-            <h2 className="text-xl font-display font-extrabold text-black dark:text-white flex items-center gap-3">
+            <h2 className="text-xl font-title font-extrabold tracking-normal text-black dark:text-white flex items-center gap-3">
               <span className="bg-primary/20 text-primary px-2 py-0.5 rounded text-sm">
                 EP {episode?.episodeNumber}
               </span>

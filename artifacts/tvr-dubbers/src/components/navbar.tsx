@@ -151,7 +151,7 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
                             {ep.thumbnailUrl && <img src={ep.thumbnailUrl} alt="" className="w-full h-full object-cover" />}
                           </div>
                           <div className="flex-1 truncate">
-                            <p className="text-sm font-medium truncate text-foreground">{ep.title}</p>
+                            <p className="text-sm font-title font-semibold truncate text-foreground">{ep.title}</p>
                             <p className="text-xs text-muted-foreground">EP {ep.episodeNumber}</p>
                           </div>
                         </button>
@@ -218,7 +218,7 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
                           {ep.thumbnailUrl && <img src={ep.thumbnailUrl} alt="" className="w-full h-full object-cover" />}
                         </div>
                         <div className="flex-1 truncate">
-                          <p className="text-sm font-medium truncate text-foreground">{ep.title}</p>
+                          <p className="text-sm font-title font-semibold truncate text-foreground">{ep.title}</p>
                           <p className="text-xs text-muted-foreground">EP {ep.episodeNumber}</p>
                         </div>
                       </button>

@@ -58,7 +58,7 @@ export function SpecialPlaylist({
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold uppercase tracking-widest text-cyan-700 dark:text-cyan-400">EP {ep.episodeNumber}</p>
-                    <p className="mt-1 line-clamp-2 font-semibold leading-snug text-foreground">{ep.title}</p>
+                    <p className="mt-1 line-clamp-2 font-title font-bold leading-snug text-foreground">{ep.title}</p>
                     {ep.genre && (
                       <span className="mt-2 inline-block rounded-full border border-white/50 bg-white/40 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-foreground/80 dark:border-white/10 dark:bg-white/10">
                         {ep.genre}

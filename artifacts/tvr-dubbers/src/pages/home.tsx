@@ -275,7 +275,7 @@ export function Home() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
                     <div className="absolute bottom-0 left-0 p-3 w-full">
                       <p className="text-xs font-bold text-cyan-400 mb-1">EP {ep.episodeNumber}</p>
-                      <p className="text-sm font-medium text-white line-clamp-1 group-hover:text-cyan-100 transition-colors">{ep.title}</p>
+                      <p className="text-base font-title font-bold tracking-wide text-white line-clamp-1 group-hover:text-cyan-100 transition-colors">{ep.title}</p>
                     </div>
                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                       <div className="w-10 h-10 rounded-full liquid-pill liquid-pill-active liquid-static flex items-center justify-center">
@@ -379,7 +379,7 @@ export function Home() {
                           </span>
                         )}
                       </div>
-                      <h4 className="font-semibold text-foreground text-lg leading-tight line-clamp-2 group-hover:text-cyan-300 transition-colors">
+                      <h4 className="font-title font-bold tracking-normal text-foreground text-xl leading-tight line-clamp-2 group-hover:text-cyan-300 transition-colors">
                         {ep.title}
                       </h4>
                       
