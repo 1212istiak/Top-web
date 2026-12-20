@@ -2,7 +2,6 @@ import { Link } from "wouter";
 import { useGetSettings, useListVoiceArtists } from "@workspace/api-client-react";
 import { FaFacebook, FaYoutube, FaTelegram, FaWhatsapp, FaInstagram, FaPlay, FaVideo } from "react-icons/fa";
 import { SiRumble, SiDailymotion } from "react-icons/si";
-import { LangSwitch } from "@/components/lang-switch";
 import { useLang, type Lang } from "@/hooks/use-lang";
 
 const ABOUT_TEXT: Record<Lang, { heading: string; body: string }> = {
@@ -24,10 +23,6 @@ function AboutBox() {
 
   return (
     <section className="liquid-tile liquid-static rounded-2xl p-6 mb-12 relative">
-      <div className="absolute top-4 right-4">
-        <LangSwitch />
-      </div>
-
       <div lang="en" hidden={lang !== "en"} className="pr-16 space-y-3">
         <h2 className="text-lg font-display font-bold text-foreground">{ABOUT_TEXT.en.heading}</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">{ABOUT_TEXT.en.body}</p>

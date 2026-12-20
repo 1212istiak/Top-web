@@ -1,9 +1,28 @@
 import path from 'path';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'vite';
+import fs from 'fs';
+import { defineConfig, type Plugin } from 'vite';
 
 import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
+
+// Stamps each build into the service worker so returning visitors are told
+// when a newer version of the site is ready.
+function swBuildId(): Plugin {
+  return {
+    name: 'sw-build-id',
+    apply: 'build',
+    closeBundle() {
+      const file = path.resolve(import.meta.dirname, 'dist/public/sw.js');
+      if (fs.existsSync(file)) {
+        fs.writeFileSync(
+          file,
+          fs.readFileSync(file, 'utf8').replace(/__BUILD_ID__/g, Date.now().toString(36)),
+        );
+      }
+    },
+  };
+}
 
 const rawPort = process.env.PORT;
 
@@ -32,6 +51,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    swBuildId(),
     runtimeErrorOverlay(),
     ...(process.env.NODE_ENV !== 'production' &&
     process.env.REPL_ID !== undefined

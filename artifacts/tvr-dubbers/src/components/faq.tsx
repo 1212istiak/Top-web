@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { useGetSettings } from "@workspace/api-client-react";
-import { LangSwitch } from "@/components/lang-switch";
 import { useLang, type Lang } from "@/hooks/use-lang";
 import { normalizeWhatsappLink } from "@/components/footer";
 
@@ -216,7 +215,6 @@ export function Faq() {
         >
           {COPY[lang].heading}
         </h2>
-        <LangSwitch />
       </div>
 
       {/* Both languages stay in the page HTML (one hidden), like the about box. */}

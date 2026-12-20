@@ -1,0 +1,20 @@
+{
+  "name": "TVR Dubbers",
+  "short_name": "TVR Dubbers",
+  "description": "Battle Through the Heavens in Bangla dub, by The Voice of Rockstar'z.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#020408",
+  "theme_color": "#020408",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Latest episodes", "short_name": "Episodes", "url": "./#episodes", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Special episodes", "short_name": "Special", "url": "./#special", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

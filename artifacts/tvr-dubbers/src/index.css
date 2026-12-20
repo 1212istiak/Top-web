@@ -502,3 +502,86 @@ html:not(.dark) .pv-moving { background-color: rgba(226, 232, 240, 0.92); }
     cursor: none !important;
   }
 }
+
+/* =====================================================================
+   Redesign: first-visit intro, offline screen, animated text, Bengali fonts
+   ===================================================================== */
+
+/* --- Bengali / English font sets (Latin letters keep their own fonts) --- */
+html[data-lang="bn"] {
+  --app-font-sans: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+  --app-font-display: 'Orbitron', 'Noto Serif Bengali', 'Hind Siliguri', serif;
+  --app-font-title: 'Exo 2', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+}
+html[data-lang="bn"] body { line-height: 1.7; }
+
+/* --- Returning visitors: the page is simply there, waiting --- */
+html.welcome-back #root { animation: welcomeBack 0.9s ease-out both; }
+@keyframes welcomeBack { from { opacity: 0; } to { opacity: 1; } }
+
+/* --- Intro (first visit only) --- */
+.intro-bg { background: radial-gradient(ellipse at 50% 45%, #06222c 0%, #020408 62%); }
+[data-site-title] { transition: opacity 0.3s ease; }
+html.intro-active [data-site-title] { opacity: 0; }
+
+.intro-r { width: 0.84em; height: 1.02em; }
+.intro-r .chalk-svg {
+  position: absolute; left: 3%; top: 6%; width: 94%; height: 82%;
+  filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.65));
+  transition: opacity 0.3s ease;
+}
+.intro-r-glyph {
+  display: block; font-weight: 900; line-height: 1.02; color: #eafcff; text-align: center;
+  opacity: 0; transition: opacity 0.3s ease;
+  text-shadow: 0 0 4px #fff, 0 0 12px #22d3ee, 0 0 28px #06b6d4;
+}
+.intro-fly .intro-r-glyph { opacity: 1; }
+.intro-fly .intro-r .chalk-svg { opacity: 0; }
+.intro-fly .intro-hint, .intro-skipped .intro-hint { opacity: 0; }
+.intro-hint { transition: opacity 0.3s ease; }
+
+.chalk-path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.intro-go .chalk-path { animation: chalkDraw calc(1.4s * var(--s, 1)) cubic-bezier(0.45, 0.05, 0.3, 1) 0.25s forwards; }
+.chalk-loop { animation: chalkLoop 3s ease-in-out infinite; }
+@keyframes chalkDraw { to { stroke-dashoffset: 0; } }
+@keyframes chalkLoop {
+  0% { stroke-dashoffset: 1; }
+  55%, 70% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1; }
+}
+
+.intro-neon {
+  display: inline-block; opacity: 0; font-weight: 700; color: #eafcff;
+  text-shadow: 0 0 4px #fff, 0 0 12px #22d3ee, 0 0 28px #06b6d4, 0 0 56px #0891b2;
+}
+.intro-go .flick-a { animation: flickA var(--fd, 1s) linear forwards; animation-delay: calc((1.55s + var(--fdelay, 0s)) * var(--s, 1)); }
+.intro-go .flick-b { animation: flickB var(--fd, 1s) linear forwards; animation-delay: calc((1.55s + var(--fdelay, 0s)) * var(--s, 1)); }
+.intro-go .flick-c { animation: flickC var(--fd, 1s) linear forwards; animation-delay: calc((1.55s + var(--fdelay, 0s)) * var(--s, 1)); }
+@keyframes flickA { 0%{opacity:0} 8%{opacity:.9} 10%{opacity:.1} 15%{opacity:1} 18%{opacity:.2} 24%{opacity:0} 30%{opacity:1} 34%{opacity:.4} 40%{opacity:1} 100%{opacity:1} }
+@keyframes flickB { 0%{opacity:0} 12%{opacity:.5} 14%{opacity:0} 22%{opacity:.85} 26%{opacity:.15} 28%{opacity:1} 45%{opacity:.7} 48%{opacity:1} 100%{opacity:1} }
+@keyframes flickC { 0%{opacity:0} 5%{opacity:1} 9%{opacity:0} 13%{opacity:.6} 17%{opacity:0} 32%{opacity:1} 36%{opacity:.3} 39%{opacity:1} 42%{opacity:.8} 46%{opacity:1} 100%{opacity:1} }
+.intro-skipped .chalk-path { animation: none; stroke-dashoffset: 0; }
+.intro-skipped .intro-neon { animation: none; opacity: 1; }
+
+/* --- Offline screen --- */
+.offline-pulse { animation: offlinePulse 2.2s ease-in-out infinite; }
+@keyframes offlinePulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+/* --- Animated text (letters in English, words in Bengali) --- */
+.tvr-word { display: inline-block; white-space: nowrap; }
+.tvr-unit { display: inline-block; opacity: 0; will-change: transform, opacity; }
+.tvr-shown .tvr-unit {
+  animation-name: tvrRight; animation-duration: calc(0.6s * var(--tvr-speed, 1));
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); animation-fill-mode: both;
+  animation-delay: calc(var(--i, 0) * var(--tvr-step, 30ms) + var(--tvr-base, 0ms));
+}
+.tvr-shown[data-variant="down"] .tvr-unit { animation-name: tvrDown; }
+@keyframes tvrRight { from { opacity: 0; transform: translateX(calc(-16px * var(--tvr-dist, 1))); } to { opacity: 1; transform: none; } }
+@keyframes tvrDown { from { opacity: 0; transform: translateY(calc(-14px * var(--tvr-dist, 1))); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .tvr-unit { opacity: 1 !important; animation: none !important; }
+  .intro-neon { opacity: 1; }
+}
+
+/* --- Inertia layer (tiles and text trail the scroll by a moment) --- */
+.inertia-layer { will-change: transform; }

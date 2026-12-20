@@ -9,6 +9,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { useGetSettings, useListEpisodes, useAdminLogin, getListEpisodesQueryKey } from "@workspace/api-client-react";
 import { useTheme } from "@/hooks/use-theme";
 import { useToast } from "@/hooks/use-toast";
+import { LangToggle } from "@/components/lang-toggle";
+import { InstallButton } from "@/components/pwa";
+import { useT } from "@/lib/i18n";
 
 export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => void }) {
   const [clickCount, setClickCount] = useState(0);
@@ -18,6 +21,10 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
   const { data: settings } = useGetSettings();
   const { theme, toggleTheme } = useTheme();
   const { toast } = useToast();
+  const t = useT();
+  const siteTitle = settings?.websiteTitle || "TVR Dubbers";
+  // each letter is its own span so the first-visit intro can fly letters into place
+  let letterIndex = 0;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -100,8 +107,18 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
             className="flex flex-col cursor-pointer select-none group" 
             onClick={handleTitleClick}
           >
-            <h1 className="text-2xl md:text-3xl font-display font-bold color-cycle-text uppercase tracking-wider group-hover:scale-[1.02] transition-transform" style={{ fontFamily: "'Cinzel Decorative', serif" }}>
-              {settings?.websiteTitle || "TVR Dubbers"}
+            <h1 className="text-[1.3rem] min-[400px]:text-2xl md:text-3xl font-display font-bold color-cycle-text uppercase tracking-wider group-hover:scale-[1.02] transition-transform" style={{ fontFamily: "'Cinzel Decorative', serif" }}>
+              <span data-site-title aria-label={siteTitle}>
+                {Array.from(siteTitle).map((ch, i) =>
+                  ch.trim() === "" ? (
+                    <span key={i} aria-hidden="true">{ch}</span>
+                  ) : (
+                    <span key={i} data-letter={letterIndex++} aria-hidden="true" className="inline-block">
+                      {ch}
+                    </span>
+                  ),
+                )}
+              </span>
             </h1>
             <p className="text-xs md:text-sm text-muted-foreground uppercase tracking-widest mt-0.5 opacity-80 font-semibold">
               {settings?.motto || "We Believe in Quality"}
@@ -109,7 +126,7 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
           </div>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-4 md:gap-6">
+          <div className="flex items-center gap-2 min-[400px]:gap-3 md:gap-6">
             
             {/* Mobile Search Icon */}
             <button
@@ -126,7 +143,7 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input 
                   type="text" 
-                  placeholder="Search donghua..." 
+                  placeholder={t("nav.search")} 
                   className="pl-9 rounded-full bg-transparent border-0 shadow-none focus-visible:ring-0"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -159,16 +176,21 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
                     </div>
                   ) : (
                     <div className="p-4 text-sm text-center text-muted-foreground">
-                      Coming Soon
+                      {t("nav.comingSoon")}
                     </div>
                   )}
                 </div>
               )}
             </div>
 
+            <InstallButton className="hidden sm:inline-flex" />
+
+            {/* Language toggle (English / Bengali), beside the dark / light switch */}
+            <LangToggle />
+
             {/* Theme Toggle */}
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-muted-foreground hidden sm:inline-block">Light</span>
+              <span className="text-xs font-medium text-muted-foreground hidden sm:inline-block">{t("nav.light")}</span>
               <Switch 
                 checked={theme === "dark"} 
                 onCheckedChange={toggleTheme}
@@ -180,7 +202,7 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
                     : <Sun className="h-3.5 w-3.5 text-black" fill="currentColor" strokeWidth={2.4} />
                 }
               />
-              <span className="text-xs font-medium text-foreground hidden sm:inline-block">Dark</span>
+              <span className="text-xs font-medium text-foreground hidden sm:inline-block">{t("nav.dark")}</span>
             </div>
 
           </div>
@@ -193,7 +215,7 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
                 type="text" 
-                placeholder="Search donghua..." 
+                placeholder={t("nav.search")} 
                 autoFocus
                 className="pl-9 rounded-full bg-transparent border-0 shadow-none focus-visible:ring-0"
                 value={searchQuery}
@@ -226,7 +248,7 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
                   </div>
                 ) : (
                   <div className="p-4 text-sm text-center text-muted-foreground">
-                    Coming Soon
+                    {t("nav.comingSoon")}
                   </div>
                 )}
               </div>
