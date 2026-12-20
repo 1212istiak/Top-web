@@ -40,6 +40,7 @@ export function AdminPage() {
     }
   });
   const [moreOpen, setMoreOpen] = useState(false);
+  const [jerinSection, setJerinSection] = useState("voice");
   // Jerin mounts the first time she is opened, then stays alive so a running reply isn't lost.
   const [jerinOpened, setJerinOpened] = useState(tab === "rocky");
   useEffect(() => {
@@ -54,6 +55,10 @@ export function AdminPage() {
       /* ignore */
     }
     window.scrollTo({ top: 0 });
+  };
+  const openTool = (section: string) => {
+    setJerinSection(section);
+    go("rocky");
   };
   const logout = () => {
     setToken(null);
@@ -87,7 +92,7 @@ export function AdminPage() {
       </header>
 
       <div className="mx-auto max-w-[1400px] px-4 py-5 md:py-8 flex gap-8 pb-28 md:pb-8">
-        <AdminNav active={tab} onSelect={go} onLogout={logout} onMore={() => setMoreOpen(true)} />
+        <AdminNav active={tab} onSelect={go} onLogout={logout} onMore={() => setMoreOpen(true)} onTool={openTool} toolActive={jerinSection} />
 
         <main className="flex-1 min-w-0">
           <Tabs value={tab} onValueChange={(v) => go(v as AdminTabId)}>
@@ -95,7 +100,7 @@ export function AdminPage() {
               <TabsContent value="overview"><OverviewTab onGo={go} /></TabsContent>
               {/* Jerin stays mounted so a running reply or voice isn't lost when switching tabs */}
               {jerinOpened && (
-                <TabsContent value="rocky" forceMount className="data-[state=inactive]:hidden"><RockyTab /></TabsContent>
+                <TabsContent value="rocky" forceMount className="data-[state=inactive]:hidden"><RockyTab section={jerinSection} onSectionChange={setJerinSection} /></TabsContent>
               )}
               <TabsContent value="episodes"><EpisodesTab /></TabsContent>
               <TabsContent value="trailer"><TrailerTab /></TabsContent>
@@ -109,7 +114,7 @@ export function AdminPage() {
         </main>
       </div>
 
-      <AnimatePresence>{moreOpen && <MoreSheet onClose={() => setMoreOpen(false)} onSelect={go} onLogout={logout} />}</AnimatePresence>
+      <AnimatePresence>{moreOpen && <MoreSheet onClose={() => setMoreOpen(false)} onSelect={go} onLogout={logout} onTool={openTool} />}</AnimatePresence>
       {tab !== "rocky" && <FloatingJerin onOpen={() => go("rocky")} />}
     </div>
   );

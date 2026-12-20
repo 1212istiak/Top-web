@@ -3,7 +3,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import { format } from "date-fns";
 import {
   Bot,
+  CheckSquare,
   Clapperboard,
+  Lightbulb,
+  Rocket,
+  TrendingUp,
+  Type,
   Eye,
   Film,
   KeyRound,
@@ -57,6 +62,14 @@ const GROUPS: { title: string; items: Item[] }[] = [
   },
   { title: "Account", items: [{ id: "password", label: "Password", icon: KeyRound }] },
 ];
+// Jerin's working tools. They live inside the Jerin page; these are direct shortcuts to each one.
+export const TOOLS: { id: string; label: string; icon: ComponentType<{ className?: string }> }[] = [
+  { id: "checker", label: "Yes/No & Thumbnail Rater", icon: CheckSquare },
+  { id: "titles", label: "Title & Caption Generator", icon: Type },
+  { id: "scene", label: "Scene Suggester", icon: Lightbulb },
+  { id: "growth", label: "Growth Insights", icon: TrendingUp },
+  { id: "publish", label: "Publish", icon: Rocket },
+];
 const ALL = GROUPS.flatMap((g) => g.items);
 const PHONE_BAR: AdminTabId[] = ["overview", "episodes", "rocky", "comments"];
 
@@ -66,11 +79,15 @@ export function AdminNav({
   onSelect,
   onLogout,
   onMore,
+  onTool,
+  toolActive,
 }: {
   active: AdminTabId;
   onSelect: (id: AdminTabId) => void;
   onLogout: () => void;
   onMore: () => void;
+  onTool: (id: string) => void;
+  toolActive?: string;
 }) {
   const moreActive = !PHONE_BAR.includes(active);
   return (
@@ -109,6 +126,25 @@ export function AdminNav({
               </div>
             </div>
           ))}
+          <div>
+            <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">Jerin tools</div>
+            <div className="space-y-0.5">
+              {TOOLS.map((tl) => {
+                const Icon = tl.icon;
+                const on = active === "rocky" && toolActive === tl.id;
+                return (
+                  <button
+                    key={tl.id}
+                    onClick={() => onTool(tl.id)}
+                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors ${on ? "bg-cyan-500/10 text-cyan-300" : "text-muted-foreground hover:text-foreground hover:bg-white/5"}`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span className="font-medium leading-tight">{tl.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <button
             onClick={onLogout}
             className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-400/90 hover:bg-red-500/10"
@@ -167,10 +203,12 @@ export function MoreSheet({
   onClose,
   onSelect,
   onLogout,
+  onTool,
 }: {
   onClose: () => void;
   onSelect: (id: AdminTabId) => void;
   onLogout: () => void;
+  onTool: (id: string) => void;
 }) {
   const rest = ALL.filter((i) => !PHONE_BAR.includes(i.id));
   return (
@@ -190,6 +228,23 @@ export function MoreSheet({
             <X className="h-5 w-5" />
           </button>
         </div>
+        <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">Jerin tools</div>
+        <div className="mb-5 grid grid-cols-2 gap-3">
+          {TOOLS.map((tl) => {
+            const Icon = tl.icon;
+            return (
+              <button
+                key={tl.id}
+                onClick={() => onTool(tl.id)}
+                className="flex items-center gap-3 rounded-2xl border border-cyan-400/20 bg-cyan-500/5 px-3 py-3 text-left text-xs font-medium active:scale-95 transition"
+              >
+                <Icon className="h-5 w-5 shrink-0 text-cyan-300" />
+                {tl.label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">Site</div>
         <div className="grid grid-cols-3 gap-3">
           {rest.map((it) => {
             const Icon = it.icon;

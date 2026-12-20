@@ -43,15 +43,28 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
     return () => document.documentElement.classList.remove("intro-active");
   }, []);
 
+  // TV lights up first (right after the R is written), DUBBERS a moment later, each tube on its own random flicker
   const flicker = useMemo(
     () =>
-      [...TV, ...DUBBERS].map(() => ({
+      [...TV, ...DUBBERS].map((_, i) => ({
         cls: FLICKERS[Math.floor(Math.random() * FLICKERS.length)],
-        delay: Math.random() * 0.75,
-        dur: 0.8 + Math.random() * 0.5,
+        base: i < TV.length ? 1.75 : 2.4,
+        delay: Math.random() * (i < TV.length ? 0.45 : 0.7),
+        dur: 0.75 + Math.random() * 0.5,
       })),
     [],
   );
+
+  // The R stays dead centre; the TV sign sits to its left, so shift the whole sign by half the TV width.
+  const tvRef = useRef<HTMLSpanElement>(null);
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    const measure = () => setShift((tvRef.current?.offsetWidth ?? 0) / 2);
+    measure();
+    (document as Document & { fonts?: FontFaceSet }).fonts?.ready.then(measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [go]);
 
   // start once the display font is ready (or after a short wait)
   useEffect(() => {
@@ -120,11 +133,11 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
   // run the whole intro on a timer, with a safety net so it can never get stuck
   useEffect(() => {
     if (!go) return;
-    const flyAt = window.setTimeout(fly, 3300 * profile.speed);
+    const flyAt = window.setTimeout(fly, 4500 * profile.speed);
     const safety = window.setTimeout(() => {
       document.documentElement.classList.remove("intro-active");
       onDone();
-    }, 9000);
+    }, 10500);
     return () => {
       window.clearTimeout(flyAt);
       window.clearTimeout(safety);
@@ -148,40 +161,49 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
       <div data-bg className="absolute inset-0 intro-bg" />
       <div className="absolute inset-0 flex items-center justify-center px-4">
         <div
-          className="flex flex-wrap items-end justify-center gap-x-[0.3em] gap-y-[0.12em] text-center"
-          style={{ fontSize: "clamp(104px, 29vw, 230px)", fontFamily: "'Cinzel Decorative', serif", lineHeight: 1 }}
+          className="relative"
+          style={{
+            fontSize: "clamp(84px, 22vw, 200px)",
+            fontFamily: "'Cinzel Decorative', serif",
+            lineHeight: 1,
+            transform: `translateX(${-shift}px)`,
+          }}
         >
-          <span data-slot={SLOT.R} className="intro-r relative inline-block">
-            <span className="intro-r-glyph">R</span>
-            <ChalkR className="absolute" />
-          </span>
-          <span className="inline-flex" style={{ fontSize: "0.42em", letterSpacing: "0.05em" }}>
-            {TV.map((ch, i) => (
-              <span
-                key={ch}
-                data-slot={SLOT.TV[i]}
-                className={`intro-neon ${flicker[i].cls}`}
-                style={{ ["--fd" as string]: `${flicker[i].dur}s`, ["--fdelay" as string]: `${flicker[i].delay}s` }}
-              >
-                {ch}
-              </span>
-            ))}
-          </span>
-          <span className="inline-flex" style={{ fontSize: "0.42em", letterSpacing: "0.05em" }}>
-            {DUBBERS.map((ch, i) => (
-              <span
-                key={i}
-                data-slot={SLOT.DUBBERS[i]}
-                className={`intro-neon ${flicker[TV.length + i].cls}`}
-                style={{
-                  ["--fd" as string]: `${flicker[TV.length + i].dur}s`,
-                  ["--fdelay" as string]: `${flicker[TV.length + i].delay}s`,
-                }}
-              >
-                {ch}
-              </span>
-            ))}
-          </span>
+          {/* row 1: [TV] to the left of the chalk [R] */}
+          <div className="flex items-end justify-center">
+            <span ref={tvRef} className="inline-flex" style={{ letterSpacing: "0.02em", marginRight: "0.02em" }}>
+              {TV.map((ch, i) => (
+                <span
+                  key={ch}
+                  data-slot={SLOT.TV[i]}
+                  className={`intro-neon ${flicker[i].cls}`}
+                  style={{ ["--fd" as string]: `${flicker[i].dur}s`, ["--fdelay" as string]: `${flicker[i].delay}s`, ["--fbase" as string]: `${flicker[i].base}s` }}
+                >
+                  {ch}
+                </span>
+              ))}
+            </span>
+            <span data-slot={SLOT.R} className="intro-r relative inline-block">
+              <span className="intro-r-glyph">R</span>
+              <ChalkR className="absolute" />
+            </span>
+          </div>
+          {/* row 2: [DUBBERS] under TVR, spread to the same width */}
+          <div className="mt-[0.08em] flex justify-between" style={{ fontSize: "0.36em", marginTop: "0.2em" }}>
+            {DUBBERS.map((ch, i) => {
+              const f = flicker[TV.length + i];
+              return (
+                <span
+                  key={i}
+                  data-slot={SLOT.DUBBERS[i]}
+                  className={`intro-neon ${f.cls}`}
+                  style={{ ["--fd" as string]: `${f.dur}s`, ["--fdelay" as string]: `${f.delay}s`, ["--fbase" as string]: `${f.base}s` }}
+                >
+                  {ch}
+                </span>
+              );
+            })}
+          </div>
         </div>
       </div>
       <p className="intro-hint absolute bottom-6 left-0 right-0 text-center text-xs tracking-widest text-cyan-200/40">

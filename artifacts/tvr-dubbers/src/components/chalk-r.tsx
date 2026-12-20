@@ -12,8 +12,8 @@ export function ChalkR({ className = "", loop = false }: { className?: string; l
         </filter>
       </defs>
       <g filter="url(#tvr-chalk)" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path d={R_PATH} pathLength={1} className={`chalk-path ${loop ? "chalk-loop" : ""}`} stroke="#7ff0ff" strokeWidth="9" opacity="0.95" />
-        <path d={R_PATH} pathLength={1} className={`chalk-path ${loop ? "chalk-loop" : ""}`} stroke="#ffffff" strokeWidth="2.6" opacity="0.6" />
+        <path d={R_PATH} pathLength={1} className={`chalk-path ${loop ? "chalk-loop" : ""}`} stroke="#7ff0ff" strokeWidth="12" opacity="0.95" />
+        <path d={R_PATH} pathLength={1} className={`chalk-path ${loop ? "chalk-loop" : ""}`} stroke="#ffffff" strokeWidth="3.6" opacity="0.65" />
       </g>
     </svg>
   );

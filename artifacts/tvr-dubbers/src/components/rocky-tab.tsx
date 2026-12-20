@@ -167,7 +167,11 @@ function JerinSettings({
 // ---------------------------------------------------------------------------
 // MAIN ROCKY TAB
 // ---------------------------------------------------------------------------
-export function RockyTab() {
+export function RockyTab({ section, onSectionChange }: { section?: string; onSectionChange?: (s: string) => void }) {
+  const [inner, setInner] = useState(section || "voice");
+  useEffect(() => {
+    if (section) setInner(section);
+  }, [section]);
   const [model, setModel] = useState<GeminiModel>(
     () => (localStorage.getItem(LS_MODEL) as GeminiModel) || "gemini-3.8-flash"
   );
@@ -187,7 +191,7 @@ export function RockyTab() {
       <JerinSettings model={model} setModel={setModel} thinking={thinking} setThinking={setThinking} onTest={() => setShowTest(true)} />
       {showTest && <ModelTestPanel key={model} model={model} onClose={() => setShowTest(false)} />}
 
-      <Tabs defaultValue="voice" className="w-full">
+      <Tabs value={inner} onValueChange={(v) => { setInner(v); onSectionChange?.(v); }} className="w-full">
         <TabsList className="bg-black/20 border border-border flex-wrap h-auto gap-1 overflow-x-auto">
           <TabsTrigger value="voice">Chat</TabsTrigger>
           <TabsTrigger value="scene">Scene Suggester</TabsTrigger>
