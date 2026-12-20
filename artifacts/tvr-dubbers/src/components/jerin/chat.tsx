@@ -46,7 +46,7 @@ import {
   type UiAttachment,
   stopChat,
 } from "./api";
-import { JerinStyles, MessageView, Orb, type ChatMsg } from "./parts";
+import { JerinStyles, MessageView, Orb, Waveform, type ChatMsg } from "./parts";
 import { VoiceStreamer, speakMessage, stopVoice, unlockAudio, useSpeakingOwner } from "./voice";
 
 const LS_TOOLS = "jerin_tools";
@@ -1056,13 +1056,14 @@ export function JerinChat({ model, thinking }: { model: string; thinking: boolea
           <button onClick={() => setSidebarOpen(true)} className="rounded-lg p-1.5 text-muted-foreground hover:bg-white/10 md:hidden" aria-label="Open chats">
             <Menu className="h-5 w-5" />
           </button>
-          <Orb active={busy} size={26} />
+          <Orb state={speakingOwner ? "speaking" : busy ? "thinking" : "idle"} size={30} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold">{title || "New chat"}</div>
             <div className="truncate text-[11px] text-muted-foreground">
               {model === "gemini-4-hydrogen" ? "Gemini 4 Hydrogen" : model.replace("gemini-", "Gemini ").replace("-flash", " Flash")} · {thinking ? "Deep thinking" : "Quick"}
             </div>
           </div>
+          <Waveform active={!!speakingOwner || busy} bars={9} height={18} className="hidden min-[420px]:flex" />
           <button
             onClick={toggleVoice}
             className={cn("rounded-lg p-2 transition hover:bg-white/10", voiceOn ? "text-cyan-400" : "text-muted-foreground")}
@@ -1077,8 +1078,8 @@ export function JerinChat({ model, thinking }: { model: string; thinking: boolea
           <div ref={contentRef} className="mx-auto w-full max-w-3xl space-y-6 px-4 py-5">
             {messages.length === 0 && (
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center pt-8 text-center sm:pt-14">
-                <Orb active size={64} />
-                <h3 className="mt-5 bg-gradient-to-r from-cyan-300 to-purple-400 bg-clip-text text-2xl font-bold text-transparent">Hi Rocky, what's the plan?</h3>
+                <Orb state="idle" size={84} />
+                <h3 className="mt-5 bg-gradient-to-r from-cyan-200 to-sky-400 bg-clip-text text-2xl font-bold text-transparent">Hi Rocky, what's the plan?</h3>
                 <p className="mt-2 max-w-md text-sm text-muted-foreground">
                   Ask anything, talk to me in Bangla or English, drop in images, videos or files, or tell me to update the site.
                 </p>

@@ -47,16 +47,80 @@ export function JerinStyles() {
   );
 }
 
-export function Orb({ active, size = 30 }: { active?: boolean; size?: number }) {
+export type OrbState = "idle" | "thinking" | "speaking" | "listening";
+
+// Jerin's orb. A glassy cyan sphere that breathes when idle, swells with her voice
+// when speaking, and sends a spark around itself while she is thinking.
+export function Orb({ active, state, size = 30 }: { active?: boolean; state?: OrbState; size?: number }) {
+  const s: OrbState = state ?? (active ? "thinking" : "idle");
+  const body =
+    s === "speaking"
+      ? { scale: [1, 1.16, 0.97, 1.1, 1], transition: { duration: 0.85, repeat: Infinity, ease: "easeInOut" as const } }
+      : s === "thinking"
+        ? { scale: [1, 1.08, 1], transition: { duration: 1.5, repeat: Infinity, ease: "easeInOut" as const } }
+        : s === "listening"
+          ? { scale: [1, 1.05, 1], transition: { duration: 1.1, repeat: Infinity, ease: "easeInOut" as const } }
+          : { scale: [1, 1.035, 1], transition: { duration: 4.5, repeat: Infinity, ease: "easeInOut" as const } };
+  const hot = s !== "idle";
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
-      {active && <div className="absolute -inset-1 rounded-full bg-cyan-400/40 blur-md" />}
       <motion.div
-        className="absolute inset-0 rounded-full bg-gradient-to-br from-cyan-300 via-sky-500 to-purple-500"
-        animate={active ? { scale: [1, 1.14, 1], rotate: [0, 12, 0] } : { scale: 1, rotate: 0 }}
-        transition={active ? { duration: 1.8, repeat: Infinity, ease: "easeInOut" } : { duration: 0.25 }}
+        className="pointer-events-none absolute rounded-full"
+        style={{ inset: -size * 0.4, background: "radial-gradient(circle, rgba(34,211,238,0.5) 0%, rgba(34,211,238,0) 66%)" }}
+        animate={{ opacity: hot ? [0.65, 1, 0.65] : [0.3, 0.5, 0.3] }}
+        transition={{ duration: hot ? 1.2 : 4.5, repeat: Infinity, ease: "easeInOut" }}
       />
-      <span className="relative flex h-full w-full items-center justify-center text-[11px] font-black text-black/80">J</span>
+      {(s === "speaking" || s === "listening") &&
+        [0, 1].map((i) => (
+          <motion.span
+            key={i}
+            className="pointer-events-none absolute inset-0 rounded-full border border-cyan-300/60"
+            animate={{ scale: [1, 1.9], opacity: [0.55, 0] }}
+            transition={{ duration: 1.7, repeat: Infinity, delay: i * 0.85, ease: "easeOut" }}
+          />
+        ))}
+      <motion.div
+        className="absolute inset-0 rounded-full"
+        style={{
+          background: "radial-gradient(circle at 32% 26%, #ffffff 0%, #a5ecff 20%, #25b9de 56%, #08587f 100%)",
+          boxShadow: "inset 0 -6px 12px rgba(0,40,80,0.45), 0 0 18px rgba(34,211,238,0.45)",
+        }}
+        animate={{ scale: body.scale }}
+        transition={body.transition}
+      />
+      {s === "thinking" && (
+        <motion.span
+          className="pointer-events-none absolute inset-0"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1.3, repeat: Infinity, ease: "linear" }}
+        >
+          <span className="absolute -top-[3px] left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-white shadow-[0_0_8px_#fff]" />
+        </motion.span>
+      )}
+      <span className="relative flex h-full w-full items-center justify-center font-black text-black/70" style={{ fontSize: Math.max(9, size * 0.38) }}>
+        J
+      </span>
+    </div>
+  );
+}
+
+// Voice bars. Flat while silent; dances while Jerin speaks, listens or thinks.
+export function Waveform({ active, bars = 14, className = "", height = 22 }: { active?: boolean; bars?: number; className?: string; height?: number }) {
+  return (
+    <div className={`flex items-center gap-[3px] ${className}`} style={{ height }} aria-hidden="true">
+      {Array.from({ length: bars }).map((_, i) => {
+        const peak = 0.35 + ((i * 37) % 10) / 14; // fixed per bar, so it looks organic but stable
+        return (
+          <motion.span
+            key={i}
+            className="w-[3px] rounded-full bg-gradient-to-t from-cyan-500 to-cyan-200"
+            style={{ height }}
+            initial={false}
+            animate={{ scaleY: active ? [0.2, peak, 0.3, peak * 0.8, 0.2] : 0.14, opacity: active ? 1 : 0.35 }}
+            transition={active ? { duration: 0.9 + (i % 5) * 0.12, repeat: Infinity, ease: "easeInOut", delay: i * 0.04 } : { duration: 0.3 }}
+          />
+        );
+      })}
     </div>
   );
 }

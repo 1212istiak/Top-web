@@ -15,13 +15,15 @@ import {
   getListEpisodesQueryKey, getListAllCommentsQueryKey 
 } from "@workspace/api-client-react";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { AdminNav, FloatingJerin, MoreSheet, OverviewTab, type AdminTabId } from "@/components/admin-shell";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { Trash2, Edit, Plus, LogOut, ChevronLeft } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RockyTab } from "@/components/rocky-tab";
@@ -29,6 +31,33 @@ import { RockyTab } from "@/components/rocky-tab";
 export function AdminPage() {
   const { isAuthenticated, setToken } = useAuth();
   const [, setLocation] = useLocation();
+  const [tab, setTab] = useState<AdminTabId>(() => {
+    try {
+      return (sessionStorage.getItem("tvr_admin_tab") as AdminTabId) || "overview";
+    } catch {
+      return "overview";
+    }
+  });
+  const [moreOpen, setMoreOpen] = useState(false);
+  // Jerin mounts the first time she is opened, then stays alive so a running reply isn't lost.
+  const [jerinOpened, setJerinOpened] = useState(tab === "rocky");
+  useEffect(() => {
+    if (tab === "rocky") setJerinOpened(true);
+  }, [tab]);
+  const go = (id: AdminTabId) => {
+    setTab(id);
+    setMoreOpen(false);
+    try {
+      sessionStorage.setItem("tvr_admin_tab", id);
+    } catch {
+      /* ignore */
+    }
+    window.scrollTo({ top: 0 });
+  };
+  const logout = () => {
+    setToken(null);
+    setLocation("/");
+  };
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -40,50 +69,47 @@ export function AdminPage() {
 
   return (
     <div className="min-h-screen bg-background w-full">
-      {/* Admin Header */}
-      <header className="border-b border-border bg-card sticky top-0 z-40">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => setLocation("/")}>
+      <header className="border-b border-border bg-card/80 backdrop-blur sticky top-0 z-40">
+        <div className="mx-auto max-w-[1400px] px-4 h-14 md:h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2 md:gap-4">
+            <Button variant="ghost" size="icon" onClick={() => setLocation("/")} aria-label="Back to site">
               <ChevronLeft className="h-5 w-5" />
             </Button>
-            <h1 className="text-xl font-display font-bold text-cyan-400 tracking-widest uppercase">
+            <h1 className="text-base md:text-xl font-display font-bold text-cyan-400 tracking-widest uppercase">
               Command Center
             </h1>
           </div>
-          <Button variant="destructive" size="sm" onClick={() => { setToken(null); setLocation("/"); }}>
+          <Button variant="destructive" size="sm" className="hidden md:inline-flex" onClick={logout}>
             <LogOut className="h-4 w-4 mr-2" /> Logout
           </Button>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8">
-        <Tabs defaultValue="rocky" className="flex flex-col md:flex-row gap-8">
-          
-          <TabsList className="flex flex-col w-full md:w-64 h-auto bg-card border border-border p-2 space-y-1">
-            <TabsTrigger value="rocky" className="w-full justify-start data-[state=active]:bg-cyan-900/30 data-[state=active]:text-cyan-400">🤖 Jerin</TabsTrigger>
-            <TabsTrigger value="episodes" className="w-full justify-start data-[state=active]:bg-cyan-900/30 data-[state=active]:text-cyan-400">Episodes</TabsTrigger>
-            <TabsTrigger value="trailer" className="w-full justify-start data-[state=active]:bg-cyan-900/30 data-[state=active]:text-cyan-400">Trailer</TabsTrigger>
-            <TabsTrigger value="settings" className="w-full justify-start data-[state=active]:bg-cyan-900/30 data-[state=active]:text-cyan-400">Site Settings</TabsTrigger>
-            <TabsTrigger value="social" className="w-full justify-start data-[state=active]:bg-cyan-900/30 data-[state=active]:text-cyan-400">Social Links</TabsTrigger>
-            <TabsTrigger value="voice" className="w-full justify-start data-[state=active]:bg-cyan-900/30 data-[state=active]:text-cyan-400">Voice Artists</TabsTrigger>
-            <TabsTrigger value="comments" className="w-full justify-start data-[state=active]:bg-cyan-900/30 data-[state=active]:text-cyan-400">Comments</TabsTrigger>
-            <TabsTrigger value="password" className="w-full justify-start data-[state=active]:bg-cyan-900/30 data-[state=active]:text-cyan-400">Password</TabsTrigger>
-          </TabsList>
+      <div className="mx-auto max-w-[1400px] px-4 py-5 md:py-8 flex gap-8 pb-28 md:pb-8">
+        <AdminNav active={tab} onSelect={go} onLogout={logout} onMore={() => setMoreOpen(true)} />
 
-          <div className="flex-1 glass-card p-6 md:p-8 rounded-xl border border-border">
-            <TabsContent value="rocky"><RockyTab /></TabsContent>
-            <TabsContent value="episodes"><EpisodesTab /></TabsContent>
-            <TabsContent value="trailer"><TrailerTab /></TabsContent>
-            <TabsContent value="settings"><SettingsTab /></TabsContent>
-            <TabsContent value="social"><SocialTab /></TabsContent>
-            <TabsContent value="voice"><VoiceArtistsTab /></TabsContent>
-            <TabsContent value="comments"><CommentsTab /></TabsContent>
-            <TabsContent value="password"><PasswordTab /></TabsContent>
-          </div>
+        <main className="flex-1 min-w-0">
+          <Tabs value={tab} onValueChange={(v) => go(v as AdminTabId)}>
+            <div className="glass-card p-4 md:p-8 rounded-xl border border-border">
+              <TabsContent value="overview"><OverviewTab onGo={go} /></TabsContent>
+              {/* Jerin stays mounted so a running reply or voice isn't lost when switching tabs */}
+              {jerinOpened && (
+                <TabsContent value="rocky" forceMount className="data-[state=inactive]:hidden"><RockyTab /></TabsContent>
+              )}
+              <TabsContent value="episodes"><EpisodesTab /></TabsContent>
+              <TabsContent value="trailer"><TrailerTab /></TabsContent>
+              <TabsContent value="settings"><SettingsTab /></TabsContent>
+              <TabsContent value="social"><SocialTab /></TabsContent>
+              <TabsContent value="voice"><VoiceArtistsTab /></TabsContent>
+              <TabsContent value="comments"><CommentsTab /></TabsContent>
+              <TabsContent value="password"><PasswordTab /></TabsContent>
+            </div>
+          </Tabs>
+        </main>
+      </div>
 
-        </Tabs>
-      </main>
+      <AnimatePresence>{moreOpen && <MoreSheet onClose={() => setMoreOpen(false)} onSelect={go} onLogout={logout} />}</AnimatePresence>
+      {tab !== "rocky" && <FloatingJerin onOpen={() => go("rocky")} />}
     </div>
   );
 }
@@ -130,7 +156,7 @@ function EpisodesTab() {
         </Button>
       </div>
 
-      <div className="border border-border rounded-lg overflow-hidden bg-black/20">
+      <div className="border border-border rounded-lg overflow-x-auto bg-black/20">
         <table className="w-full text-sm text-left">
           <thead className="text-xs uppercase bg-black/40 text-muted-foreground">
             <tr>
@@ -546,7 +572,7 @@ function CommentsTab() {
     <div className="space-y-6 animate-in fade-in">
       <h2 className="text-2xl font-display font-bold">Comment Moderation</h2>
       
-      <div className="border border-border rounded-lg overflow-hidden bg-black/20">
+      <div className="border border-border rounded-lg overflow-x-auto bg-black/20">
         <table className="w-full text-sm text-left">
           <thead className="text-xs uppercase bg-black/40 text-muted-foreground">
             <tr>
