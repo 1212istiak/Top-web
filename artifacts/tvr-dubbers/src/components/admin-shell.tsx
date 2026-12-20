@@ -93,7 +93,7 @@ export function AdminNav({
   return (
     <>
       <aside className="hidden md:block w-60 shrink-0">
-        <nav className="sticky top-24 rounded-xl border border-border bg-card/70 backdrop-blur p-3 space-y-5" aria-label="Admin sections">
+        <nav className="sticky top-24 rounded-2xl liquid-tile liquid-static p-3 space-y-5" aria-label="Admin sections">
           {GROUPS.map((g) => (
             <div key={g.title}>
               <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">{g.title}</div>
@@ -155,7 +155,7 @@ export function AdminNav({
       </aside>
 
       <nav
-        className="md:hidden fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/90 backdrop-blur-xl"
+        className="md:hidden fixed inset-x-0 bottom-0 z-50 liquid-tile liquid-static border-t border-white/10"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="Admin sections"
       >
@@ -215,7 +215,7 @@ export function MoreSheet({
     <motion.div className="md:hidden fixed inset-0 z-[60]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
       <motion.div
-        className="absolute inset-x-0 bottom-0 rounded-t-3xl border-t border-border bg-card p-5"
+        className="absolute inset-x-0 bottom-0 rounded-t-3xl liquid-tile liquid-static p-5"
         style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
@@ -252,7 +252,7 @@ export function MoreSheet({
               <button
                 key={it.id}
                 onClick={() => onSelect(it.id)}
-                className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-background/50 px-2 py-4 text-xs font-medium active:scale-95 transition"
+                className="flex flex-col items-center gap-2 rounded-2xl liquid-pill px-2 py-4 text-xs font-medium active:scale-95 transition"
               >
                 <Icon className="h-6 w-6 text-cyan-300" />
                 {it.label}
@@ -279,7 +279,7 @@ export function FloatingJerin({ onOpen }: { onOpen: () => void }) {
     <button
       onClick={onOpen}
       aria-label="Open Jerin"
-      className="hidden md:flex fixed bottom-6 right-6 z-50 items-center gap-3 rounded-full border border-cyan-400/25 bg-card/90 py-2 pl-2 pr-5 shadow-[0_10px_40px_-10px_rgba(34,211,238,0.5)] backdrop-blur transition hover:border-cyan-400/50"
+      className="hidden md:flex fixed bottom-6 right-6 z-50 items-center gap-3 rounded-full liquid-tile liquid-static border border-cyan-400/25 py-2 pl-2 pr-5 transition hover:border-cyan-400/50"
     >
       <Orb state={speaking ? "speaking" : "idle"} size={38} />
       {speaking ? <Waveform active bars={10} height={18} /> : <span className="text-sm font-medium text-muted-foreground">Ask Jerin</span>}
@@ -309,7 +309,7 @@ function CountUp({ value }: { value: number }) {
 
 function StatCard({ label, value, icon: Icon, hint }: { label: string; value: number; icon: ComponentType<{ className?: string }>; hint?: string }) {
   return (
-    <div className="rounded-xl border border-border bg-black/20 p-4">
+    <div className="rounded-2xl liquid-pill p-4">
       <div className="flex items-center justify-between text-muted-foreground">
         <span className="text-xs font-medium uppercase tracking-wider">{label}</span>
         <Icon className="h-4 w-4 text-cyan-400" />
@@ -363,7 +363,7 @@ export function OverviewTab({ onGo }: { onGo: (id: AdminTabId) => void }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-xl border border-border bg-black/20 p-4">
+        <section className="rounded-2xl liquid-pill p-4">
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Most watched</h3>
           {top.length === 0 ? (
             <p className="text-sm text-muted-foreground">No episodes yet.</p>
@@ -389,7 +389,7 @@ export function OverviewTab({ onGo }: { onGo: (id: AdminTabId) => void }) {
           )}
         </section>
 
-        <section className="rounded-xl border border-border bg-black/20 p-4">
+        <section className="rounded-2xl liquid-pill p-4">
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Latest comments</h3>
           <AnimatePresence initial={false}>
             {recent.length === 0 ? (

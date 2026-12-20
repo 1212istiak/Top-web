@@ -3,9 +3,18 @@ import { ChalkR } from "@/components/chalk-r";
 import { useT } from "@/lib/i18n";
 
 /** Shown when someone opens the site with no internet: a loading animation that says so. */
-export function OfflineSplash({ hasSaved, onContinue }: { hasSaved: boolean; onContinue: () => void }) {
+export function OfflineSplash({ onContinue }: { hasSaved?: boolean; onContinue: () => void }) {
   const t = useT();
   const [leaving, setLeaving] = useState(false);
+
+  // No buttons: the animation plays for a moment, then she is simply in the site (saved pages if any).
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      setLeaving(true);
+      window.setTimeout(onContinue, 350);
+    }, 2200);
+    return () => window.clearTimeout(id);
+  }, [onContinue]);
 
   // connection came back: leave the splash and let the site refresh itself
   useEffect(() => {
@@ -35,20 +44,7 @@ export function OfflineSplash({ hasSaved, onContinue }: { hasSaved: boolean; onC
       </h2>
       <p className="max-w-xs text-sm text-cyan-100/60">
         {t("offline.sub")}
-        {hasSaved ? ` ${t("offline.saved")}` : ""}
       </p>
-      {hasSaved && (
-        <button
-          type="button"
-          onClick={() => {
-            setLeaving(true);
-            window.setTimeout(onContinue, 300);
-          }}
-          className="rounded-full border border-cyan-400/50 bg-cyan-500/10 px-6 py-2.5 text-sm font-semibold text-cyan-100 shadow-[0_0_18px_rgba(34,211,238,0.25)] transition-colors hover:bg-cyan-500/20"
-        >
-          {t("offline.continue")}
-        </button>
-      )}
     </div>
   );
 }

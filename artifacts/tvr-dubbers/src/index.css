@@ -227,6 +227,11 @@
   --lg-pill-drop: 0 6px 14px -6px rgba(0, 0, 0, 0.7);
 }
 
+/* glass surfaces that are fixed/sticky/absolute must keep their positioning */
+.liquid-tile.fixed { position: fixed; }
+.liquid-tile.sticky { position: sticky; }
+.liquid-tile.absolute { position: absolute; }
+
 /* The rim ring with the two orbiting lights */
 .liquid-tile::before,
 .liquid-pill::before {

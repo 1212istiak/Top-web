@@ -24,6 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { Trash2, Edit, Plus, LogOut, ChevronLeft } from "lucide-react";
+import { SparkleBackground } from "@/components/sparkle-background";
 import { AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -74,8 +75,9 @@ export function AdminPage() {
   if (!isAuthenticated) return null;
 
   return (
-    <div className="min-h-screen bg-background w-full">
-      <header className="border-b border-border bg-card/80 backdrop-blur sticky top-0 z-40">
+    <div className="min-h-screen w-full">
+      <SparkleBackground />
+      <header className="liquid-tile liquid-static border-b border-white/10 sticky top-0 z-40">
         <div className="mx-auto max-w-[1400px] px-4 h-14 md:h-16 flex items-center justify-between">
           <div className="flex items-center gap-2 md:gap-4">
             <Button variant="ghost" size="icon" onClick={() => setLocation("/")} aria-label="Back to site">
@@ -96,7 +98,7 @@ export function AdminPage() {
 
         <main className="flex-1 min-w-0">
           <Tabs value={tab} onValueChange={(v) => go(v as AdminTabId)}>
-            <div className="glass-card p-4 md:p-8 rounded-xl border border-border">
+            <div className="liquid-tile liquid-static p-4 md:p-8 rounded-3xl">
               <TabsContent value="overview"><OverviewTab onGo={go} /></TabsContent>
               {/* Jerin stays mounted so a running reply or voice isn't lost when switching tabs */}
               {jerinOpened && (
@@ -163,7 +165,7 @@ function EpisodesTab() {
         </Button>
       </div>
 
-      <div className="border border-border rounded-lg overflow-x-auto bg-black/20">
+      <div className="border border-border rounded-lg overflow-x-auto bg-white/[0.04]">
         <table className="w-full text-sm text-left">
           <thead className="text-xs uppercase bg-black/40 text-muted-foreground">
             <tr>
@@ -579,7 +581,7 @@ function CommentsTab() {
     <div className="space-y-6 animate-in fade-in">
       <h2 className="text-2xl font-display font-bold">Comment Moderation</h2>
       
-      <div className="border border-border rounded-lg overflow-x-auto bg-black/20">
+      <div className="border border-border rounded-lg overflow-x-auto bg-white/[0.04]">
         <table className="w-full text-sm text-left">
           <thead className="text-xs uppercase bg-black/40 text-muted-foreground">
             <tr>
