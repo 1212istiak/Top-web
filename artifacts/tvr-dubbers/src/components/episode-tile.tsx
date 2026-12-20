@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { Play } from "lucide-react";
 import { format, differenceInSeconds } from "date-fns";
+import { useYouTubeViews } from "@/lib/youtube-views";
 import { useT } from "@/lib/i18n";
 
 // Image that loads when it comes near the screen, or straight away when `eager`.
@@ -70,6 +71,7 @@ export function EpisodeTile({
   wide?: boolean;
 }) {
   const t = useT();
+  const { viewsFor } = useYouTubeViews();
   const isNew = differenceInSeconds(new Date(), new Date(ep.createdAt)) < 48 * 3600;
   const isLastWatched = lastWatchedId === ep.id.toString();
 
@@ -131,7 +133,7 @@ export function EpisodeTile({
         <div className="mt-auto pt-4 flex items-center justify-between text-xs text-muted-foreground font-medium">
           <span>{format(new Date(ep.createdAt), "MMM d, yyyy")}</span>
           <span>
-            {ep.viewCount.toLocaleString()} {t("eps.views")}
+            {viewsFor(ep.id, ep.viewCount).toLocaleString()} {t("eps.views")}
           </span>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
+import youtubeViewsRouter from "./youtube-views";
 import episodesRouter from "./episodes";
 import commentsRouter from "./comments";
 import reactionsRouter from "./reactions";
@@ -16,6 +17,7 @@ import jerinRouter from "./jerin";
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(youtubeViewsRouter); // before episodesRouter so "/episodes/youtube-views" is not read as an id
 router.use(episodesRouter);
 router.use(commentsRouter);
 router.use(reactionsRouter);

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useListAllComments, useListEpisodes, useListVoiceArtists } from "@workspace/api-client-react";
 import { Orb, Waveform } from "@/components/jerin/parts";
+import { useYouTubeViews } from "@/lib/youtube-views";
 import { useSpeakingOwner } from "@/components/jerin/voice";
 
 export type AdminTabId =
@@ -271,8 +272,9 @@ export function OverviewTab({ onGo }: { onGo: (id: AdminTabId) => void }) {
   const { data: comments } = useListAllComments();
   const { data: artists } = useListVoiceArtists();
 
-  const eps = episodes ?? [];
-  const totalViews = eps.reduce((sum, e) => sum + (e.viewCount ?? 0), 0);
+  const { viewsFor, views: ytViews } = useYouTubeViews();
+  const eps = (episodes ?? []).map((e) => ({ ...e, viewCount: viewsFor(e.id, e.viewCount ?? 0) }));
+  const totalViews = eps.reduce((sum, e) => sum + e.viewCount, 0);
   const specials = eps.filter((e) => e.isSpecial).length;
   const top = [...eps].sort((a, b) => (b.viewCount ?? 0) - (a.viewCount ?? 0)).slice(0, 5);
   const topMax = Math.max(1, top[0]?.viewCount ?? 1);
@@ -288,7 +290,7 @@ export function OverviewTab({ onGo }: { onGo: (id: AdminTabId) => void }) {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Episodes" value={eps.length} icon={Film} hint={latest ? `Latest: ${latest.title}` : undefined} />
-        <StatCard label="Total views" value={totalViews} icon={Eye} />
+        <StatCard label="Total views" value={totalViews} icon={Eye} hint={Object.keys(ytViews).length ? "Live from YouTube" : undefined} />
         <StatCard label="Specials" value={specials} icon={Star} />
         <StatCard label="Comments" value={comments?.length ?? 0} icon={MessageSquare} hint={`${artists?.length ?? 0} voice artists`} />
       </div>

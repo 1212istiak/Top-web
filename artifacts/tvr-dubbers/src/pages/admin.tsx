@@ -16,6 +16,7 @@ import {
 } from "@workspace/api-client-react";
 
 import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { useYouTubeViews } from "@/lib/youtube-views";
 import { AdminNav, FloatingJerin, MoreSheet, OverviewTab, type AdminTabId } from "@/components/admin-shell";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -119,6 +120,7 @@ export function AdminPage() {
 // ---------------------------------------------------------------------------
 function EpisodesTab() {
   const { data: episodes } = useListEpisodes();
+  const { viewsFor } = useYouTubeViews();
   const deleteEpisode = useDeleteEpisode();
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -173,7 +175,7 @@ function EpisodesTab() {
                 <td className="px-4 py-3 font-mono">{ep.episodeNumber}</td>
                 <td className="px-4 py-3 font-medium">{ep.title}</td>
                 <td className="px-4 py-3">{ep.isSpecial ? "Yes" : "No"}</td>
-                <td className="px-4 py-3 text-muted-foreground">{ep.viewCount}</td>
+                <td className="px-4 py-3 text-muted-foreground">{viewsFor(ep.id, ep.viewCount).toLocaleString()}</td>
                 <td className="px-4 py-3 text-right space-x-2">
                   <Button variant="ghost" size="icon" onClick={() => openEdit(ep)}>
                     <Edit className="h-4 w-4 text-cyan-400" />
