@@ -58,6 +58,7 @@ export function EpisodeTile({
   onSpotlightMove,
   focusable = true,
   eager = false,
+  wide = false,
 }: {
   ep: TileEpisode;
   lastWatchedId: string | null;
@@ -65,6 +66,8 @@ export function EpisodeTile({
   onSpotlightMove: SpotlightHandler;
   focusable?: boolean;
   eager?: boolean;
+  /** 4:3 thumbnail, used inside the side-scroll rows so titles get more room */
+  wide?: boolean;
 }) {
   const t = useT();
   const isNew = differenceInSeconds(new Date(), new Date(ep.createdAt)) < 48 * 3600;
@@ -85,7 +88,7 @@ export function EpisodeTile({
       onMouseMove={onSpotlightMove}
       className="group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 liquid-tile rounded-3xl overflow-hidden cursor-pointer relative flex flex-col spotlight h-full p-2.5"
     >
-      <div className="liquid-thumb aspect-video relative overflow-hidden rounded-2xl">
+      <div className={`liquid-thumb relative overflow-hidden rounded-2xl ${wide ? "aspect-[4/3]" : "aspect-video"}`}>
         <LazyImage src={ep.thumbnailUrl || ""} alt={ep.title} eager={eager} />
 
         <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
@@ -143,12 +146,15 @@ export function SpecialTile({
   onSpotlightMove,
   focusable = true,
   eager = false,
+  wide = false,
 }: {
   ep: TileEpisode;
   onSelect: (id: number) => void;
   onSpotlightMove: SpotlightHandler;
   focusable?: boolean;
   eager?: boolean;
+  /** 4:3 thumbnail, used inside the side-scroll rows so titles get more room */
+  wide?: boolean;
 }) {
   const t = useT();
   return (
@@ -166,7 +172,7 @@ export function SpecialTile({
       }}
       onMouseMove={onSpotlightMove}
     >
-      <div className="liquid-thumb relative aspect-video rounded-xl overflow-hidden">
+      <div className={`liquid-thumb relative rounded-xl overflow-hidden ${wide ? "aspect-[4/3]" : "aspect-video"}`}>
         <LazyImage src={ep.thumbnailUrl || ""} alt={ep.title} eager={eager} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
         <div className="absolute bottom-0 left-0 p-3 w-full">

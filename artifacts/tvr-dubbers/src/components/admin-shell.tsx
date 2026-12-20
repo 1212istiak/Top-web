@@ -6,7 +6,6 @@ import {
   Clapperboard,
   Eye,
   Film,
-  Home,
   KeyRound,
   LayoutDashboard,
   LogOut,
@@ -22,7 +21,6 @@ import {
 import { useListAllComments, useListEpisodes, useListVoiceArtists } from "@workspace/api-client-react";
 import { Orb, Waveform } from "@/components/jerin/parts";
 import { useSpeakingOwner } from "@/components/jerin/voice";
-import { useLocation } from "wouter";
 
 export type AdminTabId =
   | "overview"
@@ -173,7 +171,6 @@ export function MoreSheet({
   onSelect: (id: AdminTabId) => void;
   onLogout: () => void;
 }) {
-  const [, setLocation] = useLocation();
   const rest = ALL.filter((i) => !PHONE_BAR.includes(i.id));
   return (
     <motion.div className="md:hidden fixed inset-0 z-[60]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -206,13 +203,6 @@ export function MoreSheet({
               </button>
             );
           })}
-          <button
-            onClick={() => setLocation("/")}
-            className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-background/50 px-2 py-4 text-xs font-medium active:scale-95 transition"
-          >
-            <Home className="h-6 w-6 text-cyan-300" />
-            View site
-          </button>
           <button
             onClick={onLogout}
             className="flex flex-col items-center gap-2 rounded-2xl border border-red-500/30 bg-red-500/5 px-2 py-4 text-xs font-medium text-red-400 active:scale-95 transition"

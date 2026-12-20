@@ -11,7 +11,7 @@ export function InertiaLayer({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || prefersReducedMotion()) return;
+    if (!el || prefersReducedMotion() || getMotionProfile().isPhone) return; // phones scroll natively: lag felt like lost touches
 
     let target = window.scrollY;
     let current = target;

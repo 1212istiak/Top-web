@@ -3,6 +3,7 @@ import { useGetSettings, useListVoiceArtists } from "@workspace/api-client-react
 import { FaFacebook, FaYoutube, FaTelegram, FaWhatsapp, FaInstagram, FaPlay, FaVideo } from "react-icons/fa";
 import { SiRumble, SiDailymotion } from "react-icons/si";
 import { useLang, type Lang } from "@/hooks/use-lang";
+import { useT } from "@/lib/i18n";
 
 const ABOUT_TEXT: Record<Lang, { heading: string; body: string }> = {
   en: {
@@ -61,6 +62,7 @@ export function normalizeWhatsappLink(value: string | null | undefined): string 
 export function Footer() {
   const { data: settings } = useGetSettings();
   const { data: voiceArtists } = useListVoiceArtists();
+  const t = useT();
 
   return (
     <footer className="w-full border-t border-border bg-card/60 backdrop-blur-md mt-20 pt-16 pb-8">
@@ -75,10 +77,10 @@ export function Footer() {
             </h2>
             <p className="text-muted-foreground text-sm leading-relaxed max-w-sm">
               {settings?.motto || "We Believe in Quality"}<br/><br/>
-              A passion-driven streaming hub dedicated to bringing the best Chinese animation (Donghua) to the Bengali-speaking audience.
+              {t("footer.about")}
             </p>
             <div className="inline-block mt-4 px-4 py-2 bg-foreground/5 rounded-lg border border-border">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Team Leader</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">{t("footer.leader")}</p>
               <p className="font-semibold text-cyan-400">Rocky</p>
             </div>
           </div>
@@ -86,7 +88,7 @@ export function Footer() {
           {/* Column 2: Voice Artists */}
           <div className="space-y-4">
             <h3 className="text-sm font-display font-bold text-foreground uppercase tracking-widest border-b border-border pb-2 inline-block">
-              Voice Artists
+              {t("footer.artists")}
             </h3>
             <div className="liquid-tile liquid-static rounded-2xl p-4">
               {voiceArtists && voiceArtists.length > 0 ? (
@@ -107,7 +109,7 @@ export function Footer() {
           {/* Column 3: Socials */}
           <div className="space-y-4">
             <h3 className="text-sm font-display font-bold text-foreground uppercase tracking-widest border-b border-border pb-2 inline-block">
-              Connect With Us
+              {t("footer.connect")}
             </h3>
             <div className="flex flex-wrap gap-3">
               <SocialLink href={settings?.facebook} icon={<FaFacebook />} label="Facebook" />
@@ -128,7 +130,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="block text-sm text-cyan-400 hover:text-cyan-300 transition-colors"
                   >
-                    Contact us on Telegram
+                    {t("footer.contact")}
                   </a>
                 )}
                 {settings?.telegramChannel && (
@@ -138,7 +140,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="block text-sm text-cyan-400 hover:text-cyan-300 transition-colors"
                   >
-                    Official Telegram Channel
+                    {t("footer.channel")}
                   </a>
                 )}
               </div>
@@ -149,12 +151,12 @@ export function Footer() {
         <AboutBox />
 
         <div className="border-t border-border pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>For the Fans, by The Fans.</p>
+          <p>{t("footer.fans")}</p>
           <nav aria-label="Legal" className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
-            <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
+            <Link href="/privacy" className="hover:text-foreground transition-colors">{t("footer.privacy")}</Link>
+            <Link href="/terms" className="hover:text-foreground transition-colors">{t("footer.terms")}</Link>
           </nav>
-          <p>All Rights Reserved © {new Date().getFullYear()} {settings?.websiteTitle || "TVR Dubbers"}</p>
+          <p>{t("footer.rights")} {new Date().getFullYear()} {settings?.websiteTitle || "TVR Dubbers"}</p>
         </div>
       </div>
     </footer>

@@ -126,7 +126,7 @@ export function SideCarousel<T>({ items, getKey, renderItem, ariaLabel }: Props<
 
       if (st.mode === "momentum") {
         st.pos += st.vel * dt;
-        st.vel *= Math.exp(-dt / 0.55);
+        st.vel *= Math.exp(-dt / 0.4);
         if (Math.abs(st.vel) < 0.7) {
           st.target = Math.round(st.pos + st.vel * 0.3);
           st.mode = "snap";
@@ -322,7 +322,8 @@ export function SideCarousel<T>({ items, getKey, renderItem, ariaLabel }: Props<
       const last = samples[samples.length - 1];
       const span = Math.max(last.t - first.t, 1) / 1000;
       const pxPerSec = (last.x - first.x) / span;
-      st.vel = -pxPerSec / geomRef.current.step; // tiles per second, unbounded
+      // A hard flick carries on, but gently: scaled down and capped so it never feels like a runaway.
+      st.vel = Math.max(-6, Math.min(6, (-pxPerSec / geomRef.current.step) * 0.5));
       if (Math.abs(st.vel) > 0.8 && performance.now() - last.t < 120) {
         run("momentum");
       } else {
