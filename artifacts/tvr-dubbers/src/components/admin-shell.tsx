@@ -23,10 +23,9 @@ import {
   Star,
   X,
 } from "lucide-react";
-import { useListEpisodes, useListVoiceArtists } from "@workspace/api-client-react";
+import { useListAllComments, useListEpisodes, useListVoiceArtists } from "@workspace/api-client-react";
 import { Orb, Waveform } from "@/components/jerin/parts";
 import { useYouTubeViews } from "@/lib/youtube-views";
-import { useAdminComments } from "@/lib/admin-comments";
 import { useSpeakingOwner } from "@/components/jerin/voice";
 
 export type AdminTabId =
@@ -325,7 +324,7 @@ function StatCard({ label, value, icon: Icon, hint }: { label: string; value: nu
 
 export function OverviewTab({ onGo }: { onGo: (id: AdminTabId) => void }) {
   const { data: episodes } = useListEpisodes();
-  const { data: comments } = useAdminComments();
+  const { data: comments } = useListAllComments();
   const { data: artists } = useListVoiceArtists();
 
   const { viewsFor, views: ytViews } = useYouTubeViews();

@@ -17,7 +17,6 @@ import {
 
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useYouTubeViews } from "@/lib/youtube-views";
-import { useAdminComments, ADMIN_COMMENTS_KEY } from "@/lib/admin-comments";
 import { AdminNav, FloatingJerin, MoreSheet, OverviewTab, type AdminTabId } from "@/components/admin-shell";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -562,7 +561,9 @@ function VoiceArtistsTab() {
 // COMMENTS TAB
 // ---------------------------------------------------------------------------
 function CommentsTab() {
-  const { data: comments, isLoading, isError, error, refetch } = useAdminComments();
+  const { data: comments, isLoading, isError, error, refetch } = useListAllComments();
+  const { data: allEpisodes } = useListEpisodes();
+  const titleOf = (id: number) => allEpisodes?.find((e) => e.id === id)?.title ?? `Episode ${id}`;
   const deleteComment = useDeleteComment();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -572,7 +573,6 @@ function CommentsTab() {
       deleteComment.mutate({ id }, {
         onSuccess: () => {
           toast({ title: "Comment deleted" });
-          queryClient.invalidateQueries({ queryKey: ADMIN_COMMENTS_KEY });
           queryClient.invalidateQueries({ queryKey: getListAllCommentsQueryKey() });
         }
       });
@@ -604,7 +604,7 @@ function CommentsTab() {
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span className="font-medium">{c.nickname || "Anonymous"}</span>
                   <span className="text-xs text-muted-foreground">
-                    {c.episodeTitle ?? `Episode ${c.episodeId}`} · {format(new Date(c.createdAt), "MMM d, yyyy HH:mm")}
+                    {titleOf(c.episodeId)} · {format(new Date(c.createdAt), "MMM d, yyyy HH:mm")}
                   </span>
                 </div>
                 <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{c.body}</p>
