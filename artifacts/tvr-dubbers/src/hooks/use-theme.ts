@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 
 export function useTheme() {
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [theme, setTheme] = useState<"light" | "dark">(() =>
+    typeof document !== "undefined" && !document.documentElement.classList.contains("dark") ? "light" : "dark",
+  );
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("tvr-theme");

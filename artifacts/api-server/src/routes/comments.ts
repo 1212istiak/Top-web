@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, desc } from "drizzle-orm";
-import { db, commentsTable } from "@workspace/db";
+import { db, commentsTable, episodesTable } from "@workspace/db";
 import {
   ListCommentsParams,
   CreateCommentParams,
@@ -104,6 +104,29 @@ router.delete("/comments/:id", requireAdmin, async (req, res): Promise<void> => 
 router.get("/comments/all", requireAdmin, async (_req, res): Promise<void> => {
   const comments = await db.select().from(commentsTable).orderBy(desc(commentsTable.createdAt));
   res.json(comments.map(formatComment));
+});
+
+// GET /admin/comments — admin moderation list, with the episode each comment belongs to
+router.get("/admin/comments", requireAdmin, async (_req, res): Promise<void> => {
+  const rows = await db
+    .select({
+      id: commentsTable.id,
+      episodeId: commentsTable.episodeId,
+      nickname: commentsTable.nickname,
+      body: commentsTable.body,
+      createdAt: commentsTable.createdAt,
+      episodeTitle: episodesTable.title,
+      episodeNumber: episodesTable.episodeNumber,
+    })
+    .from(commentsTable)
+    .leftJoin(episodesTable, eq(commentsTable.episodeId, episodesTable.id))
+    .orderBy(desc(commentsTable.createdAt));
+  res.json(
+    rows.map((r) => ({
+      ...r,
+      createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : String(r.createdAt),
+    })),
+  );
 });
 
 export default router;

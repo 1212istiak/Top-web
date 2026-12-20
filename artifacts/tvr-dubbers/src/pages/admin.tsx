@@ -17,6 +17,7 @@ import {
 
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useYouTubeViews } from "@/lib/youtube-views";
+import { useAdminComments, ADMIN_COMMENTS_KEY } from "@/lib/admin-comments";
 import { AdminNav, FloatingJerin, MoreSheet, OverviewTab, type AdminTabId } from "@/components/admin-shell";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -83,11 +84,11 @@ export function AdminPage() {
             <Button variant="ghost" size="icon" onClick={() => setLocation("/")} aria-label="Back to site">
               <ChevronLeft className="h-5 w-5" />
             </Button>
-            <h1 className="text-base md:text-xl font-display font-bold text-cyan-400 tracking-widest uppercase">
-              Command Center
+            <h1 className="text-base md:text-lg font-medium text-foreground tracking-tight">
+              Command center
             </h1>
           </div>
-          <Button variant="destructive" size="sm" className="hidden md:inline-flex" onClick={logout}>
+          <Button variant="ghost" size="sm" className="hidden md:inline-flex text-muted-foreground hover:text-foreground" onClick={logout}>
             <LogOut className="h-4 w-4 mr-2" /> Logout
           </Button>
         </div>
@@ -159,7 +160,7 @@ function EpisodesTab() {
   return (
     <div className="space-y-6 animate-in fade-in">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-display font-bold">Manage Episodes</h2>
+        <h2 className="text-2xl font-medium tracking-tight">Manage Episodes</h2>
         <Button onClick={openNew} className="bg-cyan-600 hover:bg-cyan-500 text-white">
           <Plus className="mr-2 h-4 w-4" /> New Episode
         </Button>
@@ -167,7 +168,7 @@ function EpisodesTab() {
 
       <div className="border border-border rounded-lg overflow-x-auto bg-white/[0.04]">
         <table className="w-full text-sm text-left">
-          <thead className="text-xs uppercase bg-black/40 text-muted-foreground">
+          <thead className="text-xs font-medium bg-white/[0.06] text-muted-foreground">
             <tr>
               <th className="px-4 py-3">EP</th>
               <th className="px-4 py-3">Title</th>
@@ -185,7 +186,7 @@ function EpisodesTab() {
                 <td className="px-4 py-3 text-muted-foreground">{viewsFor(ep.id, ep.viewCount).toLocaleString()}</td>
                 <td className="px-4 py-3 text-right space-x-2">
                   <Button variant="ghost" size="icon" onClick={() => openEdit(ep)}>
-                    <Edit className="h-4 w-4 text-cyan-400" />
+                    <Edit className="h-4 w-4 text-muted-foreground" />
                   </Button>
                   <Button variant="ghost" size="icon" onClick={() => handleDelete(ep.id)}>
                     <Trash2 className="h-4 w-4 text-red-400" />
@@ -246,11 +247,11 @@ function EpisodeForm({ episode, onSuccess }: { episode?: any, onSuccess: () => v
 
     if (episode) {
       updateEp.mutate({ id: episode.id, data }, {
-        onSuccess: () => { toast({ title: "Saved successfully ✓" }); onSuccess(); }
+        onSuccess: () => { toast({ title: "Saved" }); onSuccess(); }
       });
     } else {
       createEp.mutate({ data }, {
-        onSuccess: () => { toast({ title: "Saved successfully ✓" }); onSuccess(); }
+        onSuccess: () => { toast({ title: "Saved" }); onSuccess(); }
       });
     }
   };
@@ -344,7 +345,7 @@ function TrailerTab() {
     e.preventDefault();
     updateTrailer.mutate({ data: formData }, {
       onSuccess: () => {
-        toast({ title: "Trailer updated successfully ✓" });
+        toast({ title: "Trailer updated" });
         queryClient.invalidateQueries({ queryKey: getGetTrailerQueryKey() });
       }
     });
@@ -352,7 +353,7 @@ function TrailerTab() {
 
   return (
     <div className="space-y-6 animate-in fade-in">
-      <h2 className="text-2xl font-display font-bold">Homepage Trailer</h2>
+      <h2 className="text-2xl font-medium tracking-tight">Homepage Trailer</h2>
       <form onSubmit={handleSubmit} className="space-y-4 max-w-2xl">
         <div className="space-y-2">
           <label className="text-xs text-muted-foreground">Title</label>
@@ -413,7 +414,7 @@ function SettingsTab() {
     }
     updateSettings.mutate({ data: { ...formData, countdownTargetDate: target ? target.toISOString() : "" } }, {
       onSuccess: () => {
-        toast({ title: "Settings updated successfully ✓" });
+        toast({ title: "Settings updated" });
         queryClient.invalidateQueries({ queryKey: getGetSettingsQueryKey() });
       }
     });
@@ -421,7 +422,7 @@ function SettingsTab() {
 
   return (
     <div className="space-y-6 animate-in fade-in">
-      <h2 className="text-2xl font-display font-bold">Site Settings</h2>
+      <h2 className="text-2xl font-medium tracking-tight">Site Settings</h2>
       <form onSubmit={handleSubmit} className="space-y-4 max-w-2xl">
         <div className="space-y-2">
           <label className="text-xs text-muted-foreground">Website Title</label>
@@ -477,7 +478,7 @@ function SocialTab() {
     e.preventDefault();
     updateSettings.mutate({ data: formData }, {
       onSuccess: () => {
-        toast({ title: "Social links updated successfully ✓" });
+        toast({ title: "Social links updated" });
         queryClient.invalidateQueries({ queryKey: getGetSettingsQueryKey() });
       }
     });
@@ -487,7 +488,7 @@ function SocialTab() {
 
   return (
     <div className="space-y-6 animate-in fade-in">
-      <h2 className="text-2xl font-display font-bold">Social Links</h2>
+      <h2 className="text-2xl font-medium tracking-tight">Social Links</h2>
       <form onSubmit={handleSubmit} className="space-y-4 max-w-2xl">
         {fields.map(field => (
           <div key={field} className="space-y-2">
@@ -536,7 +537,7 @@ function VoiceArtistsTab() {
 
   return (
     <div className="space-y-6 animate-in fade-in max-w-2xl">
-      <h2 className="text-2xl font-display font-bold">Voice Artists</h2>
+      <h2 className="text-2xl font-medium tracking-tight">Voice Artists</h2>
       
       <form onSubmit={handleAdd} className="flex gap-2">
         <Input required value={name} onChange={e => setName(e.target.value)} placeholder="New artist name" />
@@ -561,7 +562,7 @@ function VoiceArtistsTab() {
 // COMMENTS TAB
 // ---------------------------------------------------------------------------
 function CommentsTab() {
-  const { data: comments } = useListAllComments();
+  const { data: comments, isLoading, isError, error, refetch } = useAdminComments();
   const deleteComment = useDeleteComment();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -571,6 +572,7 @@ function CommentsTab() {
       deleteComment.mutate({ id }, {
         onSuccess: () => {
           toast({ title: "Comment deleted" });
+          queryClient.invalidateQueries({ queryKey: ADMIN_COMMENTS_KEY });
           queryClient.invalidateQueries({ queryKey: getListAllCommentsQueryKey() });
         }
       });
@@ -579,39 +581,41 @@ function CommentsTab() {
 
   return (
     <div className="space-y-6 animate-in fade-in">
-      <h2 className="text-2xl font-display font-bold">Comment Moderation</h2>
-      
-      <div className="border border-border rounded-lg overflow-x-auto bg-white/[0.04]">
-        <table className="w-full text-sm text-left">
-          <thead className="text-xs uppercase bg-black/40 text-muted-foreground">
-            <tr>
-              <th className="px-4 py-3">Episode ID</th>
-              <th className="px-4 py-3">User</th>
-              <th className="px-4 py-3">Comment</th>
-              <th className="px-4 py-3">Date</th>
-              <th className="px-4 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {comments?.map(c => (
-              <tr key={c.id} className="border-b border-border hover:bg-white/5">
-                <td className="px-4 py-3 font-mono text-cyan-400">{c.episodeId}</td>
-                <td className="px-4 py-3 font-semibold">{c.nickname}</td>
-                <td className="px-4 py-3 max-w-xs truncate" title={c.body}>{c.body}</td>
-                <td className="px-4 py-3 text-muted-foreground">{format(new Date(c.createdAt), 'MMM d, yyyy HH:mm')}</td>
-                <td className="px-4 py-3 text-right">
-                  <Button variant="ghost" size="icon" onClick={() => handleDelete(c.id)}>
-                    <Trash2 className="h-4 w-4 text-red-400" />
-                  </Button>
-                </td>
-              </tr>
-            ))}
-            {comments?.length === 0 && (
-              <tr><td colSpan={5} className="text-center py-8 text-muted-foreground">No comments yet.</td></tr>
-            )}
-          </tbody>
-        </table>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-2xl font-medium tracking-tight">Comments</h2>
+        <span className="text-sm text-muted-foreground tabular-nums">{comments?.length ?? 0} in total</span>
       </div>
+
+      {isError && (
+        <div className="liquid-pill liquid-static flex items-center justify-between gap-3 rounded-2xl p-4 text-sm">
+          <span className="text-red-400">Could not load comments: {(error as Error)?.message}</span>
+          <Button variant="ghost" size="sm" onClick={() => refetch()}>Retry</Button>
+        </div>
+      )}
+      {isLoading && <p className="text-sm text-muted-foreground">Loading comments</p>}
+
+      {comments && comments.length === 0 && <p className="text-sm text-muted-foreground">No comments yet.</p>}
+
+      {comments && comments.length > 0 && (
+        <ul className="divide-y divide-white/10 rounded-2xl liquid-pill liquid-static">
+          {comments.map((c) => (
+            <li key={c.id} className="flex items-start gap-4 p-4">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="font-medium">{c.nickname || "Anonymous"}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {c.episodeTitle ?? `Episode ${c.episodeId}`} · {format(new Date(c.createdAt), "MMM d, yyyy HH:mm")}
+                  </span>
+                </div>
+                <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{c.body}</p>
+              </div>
+              <Button variant="ghost" size="icon" onClick={() => handleDelete(c.id)} aria-label="Delete comment">
+                <Trash2 className="h-4 w-4 text-red-400" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -636,7 +640,7 @@ function PasswordTab() {
     
     changePassword.mutate({ data: { currentPassword, newPassword } }, {
       onSuccess: () => {
-        toast({ title: "Password changed successfully ✓" });
+        toast({ title: "Password changed" });
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
@@ -649,7 +653,7 @@ function PasswordTab() {
 
   return (
     <div className="space-y-6 animate-in fade-in max-w-md">
-      <h2 className="text-2xl font-display font-bold">Change Admin Password</h2>
+      <h2 className="text-2xl font-medium tracking-tight">Change Admin Password</h2>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <label className="text-xs text-muted-foreground">Current Password</label>

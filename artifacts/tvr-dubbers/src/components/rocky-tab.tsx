@@ -197,8 +197,8 @@ export function RockyTab({ section, onSectionChange }: { section?: string; onSec
           <TabsTrigger value="scene">Scene Suggester</TabsTrigger>
           <TabsTrigger value="titles">Title Generator</TabsTrigger>
           <TabsTrigger value="growth">Growth Insights</TabsTrigger>
-          <TabsTrigger value="checker">✅ Checker</TabsTrigger>
-          <TabsTrigger value="publish">🚀 Publish</TabsTrigger>
+          <TabsTrigger value="checker">Checker</TabsTrigger>
+          <TabsTrigger value="publish">Publish</TabsTrigger>
         </TabsList>
 
         <div className="mt-4">
@@ -707,12 +707,12 @@ function PublishPanel({ model, thinking }: { model: GeminiModel; thinking: boole
         <div className="border border-border rounded-lg bg-black/20 p-4 text-sm space-y-1">
           {publishResult.site && (
             <p className={publishResult.site.success ? "text-green-400" : "text-red-400"}>
-              Site: {publishResult.site.success ? `✅ Episode #${publishResult.site.episodeId} created` : `❌ ${publishResult.site.error}`}
+              Site: {publishResult.site.success ? `Episode #${publishResult.site.episodeId} created` : `❌ ${publishResult.site.error}`}
             </p>
           )}
           {publishResult.social && (
             <p className={publishResult.social.success ? "text-green-400" : "text-red-400"}>
-              Social: {publishResult.social.success ? `✅ Scheduled (${publishResult.social.scheduledTime})` : `❌ ${publishResult.social.error}`}
+              Social: {publishResult.social.success ? `Scheduled (${publishResult.social.scheduledTime})` : `❌ ${publishResult.social.error}`}
             </p>
           )}
         </div>

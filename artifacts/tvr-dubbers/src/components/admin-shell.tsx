@@ -23,9 +23,10 @@ import {
   Star,
   X,
 } from "lucide-react";
-import { useListAllComments, useListEpisodes, useListVoiceArtists } from "@workspace/api-client-react";
+import { useListEpisodes, useListVoiceArtists } from "@workspace/api-client-react";
 import { Orb, Waveform } from "@/components/jerin/parts";
 import { useYouTubeViews } from "@/lib/youtube-views";
+import { useAdminComments } from "@/lib/admin-comments";
 import { useSpeakingOwner } from "@/components/jerin/voice";
 
 export type AdminTabId =
@@ -96,7 +97,7 @@ export function AdminNav({
         <nav className="sticky top-24 rounded-2xl liquid-tile liquid-static p-3 space-y-5" aria-label="Admin sections">
           {GROUPS.map((g) => (
             <div key={g.title}>
-              <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">{g.title}</div>
+              <div className="px-3 pb-1.5 text-xs font-medium text-muted-foreground">{g.title}</div>
               <div className="space-y-0.5">
                 {g.items.map((it) => {
                   const on = active === it.id;
@@ -127,7 +128,7 @@ export function AdminNav({
             </div>
           ))}
           <div>
-            <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">Jerin tools</div>
+            <div className="px-3 pb-1.5 text-xs font-medium text-muted-foreground">Jerin tools</div>
             <div className="space-y-0.5">
               {TOOLS.map((tl) => {
                 const Icon = tl.icon;
@@ -223,12 +224,12 @@ export function MoreSheet({
         transition={{ type: "spring", stiffness: 380, damping: 36 }}
       >
         <div className="mb-4 flex items-center justify-between">
-          <span className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">More</span>
+          <span className="text-sm font-medium text-foreground">More</span>
           <button onClick={onClose} aria-label="Close" className="rounded-full p-1.5 hover:bg-white/10">
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">Jerin tools</div>
+        <div className="mb-2 text-xs font-medium text-muted-foreground">Jerin tools</div>
         <div className="mb-5 grid grid-cols-2 gap-3">
           {TOOLS.map((tl) => {
             const Icon = tl.icon;
@@ -236,15 +237,15 @@ export function MoreSheet({
               <button
                 key={tl.id}
                 onClick={() => onTool(tl.id)}
-                className="flex items-center gap-3 rounded-2xl border border-cyan-400/20 bg-cyan-500/5 px-3 py-3 text-left text-xs font-medium active:scale-95 transition"
+                className="flex items-center gap-3 rounded-2xl liquid-pill px-3 py-3 text-left text-xs font-medium active:scale-95 transition"
               >
-                <Icon className="h-5 w-5 shrink-0 text-cyan-300" />
+                <Icon className="h-5 w-5 shrink-0 text-muted-foreground" />
                 {tl.label}
               </button>
             );
           })}
         </div>
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">Site</div>
+        <div className="mb-2 text-xs font-medium text-muted-foreground">Site</div>
         <div className="grid grid-cols-3 gap-3">
           {rest.map((it) => {
             const Icon = it.icon;
@@ -254,14 +255,14 @@ export function MoreSheet({
                 onClick={() => onSelect(it.id)}
                 className="flex flex-col items-center gap-2 rounded-2xl liquid-pill px-2 py-4 text-xs font-medium active:scale-95 transition"
               >
-                <Icon className="h-6 w-6 text-cyan-300" />
+                <Icon className="h-5 w-5 text-muted-foreground" />
                 {it.label}
               </button>
             );
           })}
           <button
             onClick={onLogout}
-            className="flex flex-col items-center gap-2 rounded-2xl border border-red-500/30 bg-red-500/5 px-2 py-4 text-xs font-medium text-red-400 active:scale-95 transition"
+            className="flex flex-col items-center gap-2 rounded-2xl liquid-pill px-2 py-4 text-xs font-medium text-red-400 active:scale-95 transition"
           >
             <LogOut className="h-6 w-6" />
             Logout
@@ -311,10 +312,10 @@ function StatCard({ label, value, icon: Icon, hint }: { label: string; value: nu
   return (
     <div className="rounded-2xl liquid-pill p-4">
       <div className="flex items-center justify-between text-muted-foreground">
-        <span className="text-xs font-medium uppercase tracking-wider">{label}</span>
-        <Icon className="h-4 w-4 text-cyan-400" />
+        <span className="text-sm text-muted-foreground">{label}</span>
+        <Icon className="h-4 w-4 text-muted-foreground" />
       </div>
-      <div className="mt-2 text-3xl font-display font-bold tabular-nums text-foreground">
+      <div className="mt-2 text-3xl font-medium tabular-nums tracking-tight text-foreground">
         <CountUp value={value} />
       </div>
       {hint && <div className="mt-1 truncate text-xs text-muted-foreground">{hint}</div>}
@@ -324,7 +325,7 @@ function StatCard({ label, value, icon: Icon, hint }: { label: string; value: nu
 
 export function OverviewTab({ onGo }: { onGo: (id: AdminTabId) => void }) {
   const { data: episodes } = useListEpisodes();
-  const { data: comments } = useListAllComments();
+  const { data: comments } = useAdminComments();
   const { data: artists } = useListVoiceArtists();
 
   const { viewsFor, views: ytViews } = useYouTubeViews();
@@ -339,7 +340,7 @@ export function OverviewTab({ onGo }: { onGo: (id: AdminTabId) => void }) {
   return (
     <div className="space-y-6 animate-in fade-in">
       <div>
-        <h2 className="text-2xl font-display font-bold text-cyan-400">Overview</h2>
+        <h2 className="text-2xl font-medium tracking-tight">Overview</h2>
         <p className="mt-1 text-sm text-muted-foreground">How the site is doing right now.</p>
       </div>
 
@@ -351,20 +352,20 @@ export function OverviewTab({ onGo }: { onGo: (id: AdminTabId) => void }) {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button onClick={() => onGo("episodes")} className="inline-flex items-center gap-2 rounded-full bg-cyan-500 px-4 py-2 text-sm font-semibold text-black hover:bg-cyan-400">
+        <button onClick={() => onGo("episodes")} className="inline-flex items-center gap-2 rounded-full bg-cyan-500 px-4 py-2 text-sm font-medium text-black hover:bg-cyan-400">
           <Plus className="h-4 w-4" /> New episode
         </button>
         <button onClick={() => onGo("rocky")} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-white/5">
-          <Bot className="h-4 w-4 text-cyan-300" /> Ask Jerin
+          <Bot className="h-4 w-4 text-muted-foreground" /> Ask Jerin
         </button>
         <button onClick={() => onGo("comments")} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-white/5">
-          <MessageSquare className="h-4 w-4 text-cyan-300" /> Moderate comments
+          <MessageSquare className="h-4 w-4 text-muted-foreground" /> Moderate comments
         </button>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-2xl liquid-pill p-4">
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Most watched</h3>
+          <h3 className="mb-3 text-sm font-medium text-foreground">Most watched</h3>
           {top.length === 0 ? (
             <p className="text-sm text-muted-foreground">No episodes yet.</p>
           ) : (
@@ -377,7 +378,7 @@ export function OverviewTab({ onGo }: { onGo: (id: AdminTabId) => void }) {
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-white/5">
                     <motion.div
-                      className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-cyan-200"
+                      className="h-full rounded-full bg-cyan-400/80"
                       initial={{ width: 0 }}
                       animate={{ width: `${Math.max(4, ((e.viewCount ?? 0) / topMax) * 100)}%` }}
                       transition={{ duration: 0.8, ease: "easeOut" }}
@@ -390,7 +391,7 @@ export function OverviewTab({ onGo }: { onGo: (id: AdminTabId) => void }) {
         </section>
 
         <section className="rounded-2xl liquid-pill p-4">
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Latest comments</h3>
+          <h3 className="mb-3 text-sm font-medium text-foreground">Latest comments</h3>
           <AnimatePresence initial={false}>
             {recent.length === 0 ? (
               <p className="text-sm text-muted-foreground">No comments yet.</p>
