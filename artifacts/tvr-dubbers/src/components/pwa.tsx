@@ -70,7 +70,7 @@ export function UpdateBanner() {
 
   if (!ready) return null;
   return (
-    <div className="fixed bottom-4 left-1/2 z-[9990] flex -translate-x-1/2 items-center gap-3 rounded-full liquid-pill liquid-static px-4 py-2 text-sm text-foreground shadow-xl animate-in fade-in slide-in-from-bottom-4">
+    <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 z-[9990] flex -translate-x-1/2 items-center gap-3 rounded-full liquid-pill liquid-static px-4 py-2 text-sm text-foreground shadow-xl animate-in fade-in slide-in-from-top-4">
       <RefreshCw className="h-4 w-4 text-cyan-400" />
       <span>{t("pwa.update")}</span>
       <button
