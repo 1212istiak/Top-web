@@ -139,8 +139,9 @@ export function Home() {
   const latestEpisode = regularEpisodes[0];
 
   const renderEpisode = (ep: TileEpisode, state: { isCenter: boolean; eager: boolean }) => (
-    <SpecialTile
+    <EpisodeTile
       ep={ep}
+      lastWatchedId={lastWatchedId}
       onSelect={setActiveEpisodeId}
       onSpotlightMove={handleSpotlightMove}
       focusable={state.isCenter}
