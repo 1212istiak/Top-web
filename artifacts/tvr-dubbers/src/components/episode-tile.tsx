@@ -29,7 +29,7 @@ export function LazyImage({ src, alt, className, eager = false }: { src: string;
   }, [isLoaded]);
 
   return (
-    <div ref={imgRef} className={`relative overflow-hidden bg-black/40 ${className || ""}`}>
+    <div ref={imgRef} className={`overflow-hidden bg-black/40 ${className || "relative"}`}>
       {isLoaded && src ? (
         <img src={src} alt={alt} draggable={false} className="w-full h-full object-cover" loading={eager ? "eager" : "lazy"} decoding="async" />
       ) : (
@@ -91,7 +91,7 @@ export function EpisodeTile({
       className="group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 liquid-tile rounded-3xl overflow-hidden cursor-pointer relative flex flex-col spotlight h-full p-2.5"
     >
       <div className={`liquid-thumb relative overflow-hidden rounded-2xl ${wide ? "aspect-[4/3]" : "aspect-video"}`}>
-        <LazyImage src={ep.thumbnailUrl || ""} alt={ep.title} eager={eager} />
+        <LazyImage src={ep.thumbnailUrl || ""} alt={ep.title} eager={eager} className="absolute inset-0" />
 
         <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
 
@@ -175,7 +175,7 @@ export function SpecialTile({
       onMouseMove={onSpotlightMove}
     >
       <div className={`liquid-thumb relative rounded-xl overflow-hidden ${wide ? "aspect-[4/3]" : "aspect-video"}`}>
-        <LazyImage src={ep.thumbnailUrl || ""} alt={ep.title} eager={eager} />
+        <LazyImage src={ep.thumbnailUrl || ""} alt={ep.title} eager={eager} className="absolute inset-0" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
         <div className="absolute bottom-0 left-0 p-3 w-full">
           <p className="text-xs font-bold text-cyan-400 mb-1">
