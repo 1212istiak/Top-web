@@ -146,7 +146,6 @@ export function Home() {
       onSpotlightMove={handleSpotlightMove}
       focusable={state.isCenter}
       eager={state.eager}
-      wide
     />
   );
 
