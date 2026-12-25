@@ -1,4 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { MetalRing } from "@/components/fx/metal-ring";
+import { GlassShatter, type Shatter } from "@/components/fx/glass-shatter";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -55,6 +57,8 @@ export function VideoModal({
   getNeighbors: (id: number) => EpisodeNeighbors;
 }) {
   const [panels, setPanels] = useState<Panel[]>([]);
+  const [shatter, setShatter] = useState<Shatter | null>(null);
+  const clearShatter = useCallback(() => setShatter(null), []);
   const keyRef = useRef(0);
   const dirRef = useRef<"next" | "prev" | null>(null);
   const busy = panels.some((p) => p.anim !== "none");
@@ -101,6 +105,8 @@ export function VideoModal({
     );
 
   return (
+    <>
+    {shatter && <GlassShatter shatter={shatter} onDone={clearShatter} />}
     <Dialog open={!!episodeId} onOpenChange={(open) => !open && onClose()}>
       {/* Transparent full-screen stage; the visible pop-ups are the panels */}
       <DialogContent
@@ -118,10 +124,12 @@ export function VideoModal({
             getNeighbors={getNeighbors}
             onGo={onGo}
             onAnimDone={() => settle(p.key)}
+            onShatter={setShatter}
           />
         ))}
       </DialogContent>
     </Dialog>
+    </>
   );
 }
 
@@ -132,6 +140,7 @@ function PlayerPanel({
   getNeighbors,
   onGo,
   onAnimDone,
+  onShatter,
 }: {
   episodeId: number;
   anim: PanelAnim;
@@ -139,6 +148,7 @@ function PlayerPanel({
   getNeighbors: (id: number) => EpisodeNeighbors;
   onGo: (id: number | null, dir: "next" | "prev") => void;
   onAnimDone: () => void;
+  onShatter: (shatter: Shatter) => void;
 }) {
   const queryClient = useQueryClient();
   const [server, setServer] = useState<"primary" | "backup">("primary");
@@ -230,6 +240,7 @@ function PlayerPanel({
 
   return (
     <div
+      data-player-panel
       className={cn(
         "pointer-events-auto col-start-1 row-start-1 relative w-[95vw] max-w-5xl max-h-[90dvh] flex flex-col overflow-hidden rounded-lg border shadow-lg",
         "bg-white/30 backdrop-blur-[40px] backdrop-saturate-150 border-white/60 dark:bg-card/90 dark:backdrop-blur-xl dark:backdrop-saturate-100 dark:border-card-border",
@@ -239,13 +250,31 @@ function PlayerPanel({
         if (e.target === e.currentTarget && anim !== "none") onAnimDone();
       }}
     >
-        <DialogPrimitive.Close
-          className="right-3 top-3 z-30 flex h-9 w-9 items-center justify-center rounded-full liquid-pill liquid-dark liquid-solid-dark text-white hover:text-red-300"
-          style={{ position: "absolute" }}
-        >
-          <X className="h-4 w-4" />
-          <span className="sr-only">Close</span>
-        </DialogPrimitive.Close>
+        <div className="absolute right-3 top-3 z-30">
+          <MetalRing onDark>
+            <DialogPrimitive.Close
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0b1220] text-white hover:text-red-300"
+              onClick={(e) => {
+                const panel = e.currentTarget.closest("[data-player-panel]");
+                if (!panel || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+                const box = panel.getBoundingClientRect();
+                const hit = e.currentTarget.getBoundingClientRect();
+                onShatter({
+                  left: box.left,
+                  top: box.top,
+                  width: box.width,
+                  height: box.height,
+                  x: hit.left + hit.width / 2 - box.left,
+                  y: hit.top + hit.height / 2 - box.top,
+                  image: episode?.thumbnailUrl || null,
+                });
+              }}
+            >
+              <X className="h-4 w-4" />
+              <span className="sr-only">Close</span>
+            </DialogPrimitive.Close>
+          </MetalRing>
+        </div>
 
         {/* Header */}
         <div className="p-4 pr-16 border-b border-white/50 dark:border-border flex justify-between items-center bg-white/40 backdrop-blur-3xl dark:bg-black/90 dark:backdrop-blur-none">

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
+import { MetalRing } from "@/components/fx/metal-ring";
 import { AnimatePresence, motion } from "framer-motion";
 import { format } from "date-fns";
 import {
@@ -224,9 +225,11 @@ export function MoreSheet({
       >
         <div className="mb-4 flex items-center justify-between">
           <span className="text-sm font-medium text-foreground">More</span>
-          <button onClick={onClose} aria-label="Close" className="rounded-full p-1.5 hover:bg-white/10">
-            <X className="h-5 w-5" />
-          </button>
+          <MetalRing>
+            <button onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full bg-card text-foreground">
+              <X className="h-5 w-5" />
+            </button>
+          </MetalRing>
         </div>
         <div className="mb-2 text-xs font-medium text-muted-foreground">Jerin tools</div>
         <div className="mb-5 grid grid-cols-2 gap-3">

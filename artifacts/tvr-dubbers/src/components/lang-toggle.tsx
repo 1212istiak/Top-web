@@ -16,12 +16,12 @@ export function LangToggle({ className = "" }: { className?: string }) {
     >
       <span
         aria-hidden="true"
-        className="absolute left-0.5 top-0.5 h-7 w-[1.85rem] rounded-full bg-cyan-600 shadow-[0_0_10px_rgba(8,145,178,0.7)] transition-transform duration-300 ease-out"
-        style={{ transform: isBn ? "translateX(100%)" : "translateX(0)" }}
+        className="liquid-knob [--knob-h:1.75rem] [--knob:1.85rem] [--pad:2px] shadow-[0_0_10px_rgba(8,145,178,0.8)]"
+        data-state={isBn ? "checked" : "unchecked"}
       />
-      <span className={`relative z-10 w-1/2 text-center transition-colors ${!isBn ? "text-white" : "text-muted-foreground"}`}>EN</span>
+      <span className={`relative z-10 w-1/2 text-center transition-colors ${!isBn ? "text-slate-900" : "text-muted-foreground"}`}>EN</span>
       <span
-        className={`relative z-10 w-1/2 text-center transition-colors ${isBn ? "text-white" : "text-muted-foreground"}`}
+        className={`relative z-10 w-1/2 text-center transition-colors ${isBn ? "text-slate-900" : "text-muted-foreground"}`}
         style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', sans-serif" }}
       >
         বাং

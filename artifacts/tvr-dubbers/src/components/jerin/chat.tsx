@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { BorderBeam } from "border-beam";
+import { VoiceBeam } from "voice-glow";
+import { ThinkingOrb } from "thinking-orbs";
 import { motion } from "framer-motion";
 import {
   ArrowDown,
@@ -1056,7 +1059,7 @@ export function JerinChat({ model, thinking }: { model: string; thinking: boolea
           <button onClick={() => setSidebarOpen(true)} className="rounded-lg p-1.5 text-muted-foreground hover:bg-white/10 md:hidden" aria-label="Open chats">
             <Menu className="h-5 w-5" />
           </button>
-          <Orb state={speakingOwner ? "speaking" : busy ? "thinking" : "idle"} size={30} />
+          <Orb state={rec ? "listening" : speakingOwner ? "speaking" : busy ? "thinking" : "idle"} size={34} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold">{title || "New chat"}</div>
             <div className="truncate text-[11px] text-muted-foreground">
@@ -1132,7 +1135,16 @@ export function JerinChat({ model, thinking }: { model: string; thinking: boolea
 
         {/* Composer */}
         <div className="px-3 pb-3 pt-1">
-          <div className="mx-auto w-full max-w-3xl rounded-2xl border border-white/10 bg-[#0d141d] p-2 shadow-lg transition focus-within:border-cyan-500/40">
+          {/* libraries.dev: the glow follows your voice while she listens; the beam runs the rest of the time */}
+          <VoiceBeam
+            className="mx-auto w-full max-w-3xl"
+            stream={rec ? (recRef.current?.stream ?? null) : null}
+            active={!!rec}
+            theme="dark"
+            borderRadius={16}
+          >
+          <BorderBeam size="md" theme="dark" active={!rec} borderRadius={16}>
+          <div className="w-full rounded-2xl border border-white/10 bg-[#0d141d] p-2 shadow-lg transition focus-within:border-cyan-500/40">
             {pending.length > 0 && (
               <div className="mb-2 flex flex-wrap gap-2 px-1 pt-1">
                 {pending.map((p) => {
@@ -1178,7 +1190,7 @@ export function JerinChat({ model, thinking }: { model: string; thinking: boolea
                   <Trash2 className="h-5 w-5" />
                 </button>
                 <div className="flex flex-1 items-center gap-3">
-                  <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" />
+                  <ThinkingOrb state="listening" size={64} theme="dark" className="shrink-0" style={{ width: 36, height: 36 }} aria-label="Listening" />
                   <span className="w-12 font-mono text-sm tabular-nums">
                     {Math.floor(rec.seconds / 60)}:{String(rec.seconds % 60).padStart(2, "0")}
                   </span>
@@ -1279,6 +1291,8 @@ export function JerinChat({ model, thinking }: { model: string; thinking: boolea
               </>
             )}
           </div>
+          </BorderBeam>
+          </VoiceBeam>
           <p className="mt-1.5 text-center text-[10px] text-muted-foreground/60">
             Jerin can make mistakes. Site changes always wait for your confirmation.
           </p>

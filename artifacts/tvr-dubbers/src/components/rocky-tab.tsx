@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect } from "react";
+import { ThinkingOrb } from "thinking-orbs";
 import { CheckerPanel } from "./jerin/decision";
 import { ModelTestPanel } from "./jerin/model-test";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -240,7 +241,7 @@ function PromptPanel({ mode, model, thinking, placeholder, buttonLabel }: {
     <div className="space-y-4 max-w-2xl">
       <Textarea value={input} onChange={(e) => setInput(e.target.value)} placeholder={placeholder} className="min-h-[100px]" />
       <Button onClick={run} disabled={isLoading} className="bg-cyan-600 hover:bg-cyan-500 text-white">
-        {isLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+        {isLoading ? <ThinkingOrb state="solving" size={20} theme="dark" className="mr-2" aria-hidden="true" /> : null}
         {isLoading ? (thinking ? "Deep thinking..." : "Thinking...") : buttonLabel}
       </Button>
       {output && <div className="border border-border rounded-lg bg-black/20 p-4 text-sm whitespace-pre-wrap">{output}</div>}

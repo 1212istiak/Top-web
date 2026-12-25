@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { ThinkingOrb } from "thinking-orbs";
+import { useHtmlTheme } from "@/hooks/use-html-theme";
 import { motion } from "framer-motion";
 import {
   Brain,
@@ -53,14 +55,24 @@ export type OrbState = "idle" | "thinking" | "speaking" | "listening";
 // when speaking, and sends a spark around itself while she is thinking.
 export function Orb({ active, state, size = 30 }: { active?: boolean; state?: OrbState; size?: number }) {
   const s: OrbState = state ?? (active ? "thinking" : "idle");
+  const theme = useHtmlTheme();
+  // Thinking and listening use the dotted orbs from libraries.dev
+  if (s === "thinking" || s === "listening") {
+    return (
+      <ThinkingOrb
+        state={s === "listening" ? "listening" : "solving"}
+        size={64}
+        theme={theme}
+        className="shrink-0"
+        style={{ width: size, height: size }}
+        aria-label={s === "listening" ? "Jerin is listening" : "Jerin is thinking"}
+      />
+    );
+  }
   const body =
     s === "speaking"
       ? { scale: [1, 1.16, 0.97, 1.1, 1], transition: { duration: 0.85, repeat: Infinity, ease: "easeInOut" as const } }
-      : s === "thinking"
-        ? { scale: [1, 1.08, 1], transition: { duration: 1.5, repeat: Infinity, ease: "easeInOut" as const } }
-        : s === "listening"
-          ? { scale: [1, 1.05, 1], transition: { duration: 1.1, repeat: Infinity, ease: "easeInOut" as const } }
-          : { scale: [1, 1.035, 1], transition: { duration: 4.5, repeat: Infinity, ease: "easeInOut" as const } };
+      : { scale: [1, 1.035, 1], transition: { duration: 4.5, repeat: Infinity, ease: "easeInOut" as const } };
   const hot = s !== "idle";
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
@@ -70,7 +82,7 @@ export function Orb({ active, state, size = 30 }: { active?: boolean; state?: Or
         animate={{ opacity: hot ? [0.65, 1, 0.65] : [0.3, 0.5, 0.3] }}
         transition={{ duration: hot ? 1.2 : 4.5, repeat: Infinity, ease: "easeInOut" }}
       />
-      {(s === "speaking" || s === "listening") &&
+      {s === "speaking" &&
         [0, 1].map((i) => (
           <motion.span
             key={i}
@@ -88,15 +100,6 @@ export function Orb({ active, state, size = 30 }: { active?: boolean; state?: Or
         animate={{ scale: body.scale }}
         transition={body.transition}
       />
-      {s === "thinking" && (
-        <motion.span
-          className="pointer-events-none absolute inset-0"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1.3, repeat: Infinity, ease: "linear" }}
-        >
-          <span className="absolute -top-[3px] left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-white shadow-[0_0_8px_#fff]" />
-        </motion.span>
-      )}
       <span className="relative flex h-full w-full items-center justify-center font-black text-black/70" style={{ fontSize: Math.max(9, size * 0.38) }}>
         J
       </span>
@@ -122,21 +125,6 @@ export function Waveform({ active, bars = 14, className = "", height = 22 }: { a
         );
       })}
     </div>
-  );
-}
-
-function TypingDots() {
-  return (
-    <span className="inline-flex items-center gap-1">
-      {[0, 1, 2].map((i) => (
-        <motion.span
-          key={i}
-          className="h-1.5 w-1.5 rounded-full bg-cyan-400"
-          animate={{ y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
-          transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }}
-        />
-      ))}
-    </span>
   );
 }
 
@@ -360,7 +348,6 @@ export function MessageView({
 
         {thinking && (
           <div className="flex items-center gap-3 py-1">
-            <TypingDots />
             <span className="jerin-shimmer text-sm font-medium">{msg.toolLabel ? `${msg.toolLabel}…` : "Jerin is thinking…"}</span>
           </div>
         )}

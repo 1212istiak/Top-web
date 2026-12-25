@@ -2,6 +2,7 @@ import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
+import { MetalRing } from '@/components/fx/metal-ring';
 
 const Dialog = DialogPrimitive.Root;
 
@@ -42,13 +43,14 @@ const DialogContent = React.forwardRef<
     >
       {children}
       {!hideClose && (
-      <DialogPrimitive.Close
-        className="right-3 top-3 z-30 flex h-9 w-9 items-center justify-center rounded-full liquid-pill liquid-dark liquid-solid-dark text-white hover:text-red-300 disabled:pointer-events-none"
-        style={{ position: 'absolute' }}
-      >
-        <X className="h-4 w-4" />
-        <span className="sr-only">Close</span>
-      </DialogPrimitive.Close>
+        <div className="absolute right-3 top-3 z-30">
+          <MetalRing onDark>
+            <DialogPrimitive.Close className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0b1220] text-white hover:text-red-300 disabled:pointer-events-none">
+              <X className="h-4 w-4" />
+              <span className="sr-only">Close</span>
+            </DialogPrimitive.Close>
+          </MetalRing>
+        </div>
       )}
     </DialogPrimitive.Content>
   </DialogPortal>

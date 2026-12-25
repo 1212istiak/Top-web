@@ -3,7 +3,10 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Search, Lock, Sun, Moon } from "lucide-react";
+import { Search, Lock, Sun, Moon, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { BorderBeam } from "border-beam";
+import { MetalRing } from "@/components/fx/metal-ring";
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useGetSettings, useListEpisodes, useAdminLogin, getListEpisodesQueryKey } from "@workspace/api-client-react";
@@ -29,6 +32,7 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [showMobileSearch, setShowMobileSearch] = useState(false);
+  const [searchOrigin, setSearchOrigin] = useState({ left: 0, right: 0 });
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [password, setPassword] = useState("");
 
@@ -49,6 +53,20 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
     setIsSearchFocused(false);
     setShowMobileSearch(false);
     (document.activeElement as HTMLElement | null)?.blur();
+  };
+
+  // the bar grows out of wherever the search icon sits
+  const openMobileSearch = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const icon = e.currentTarget.getBoundingClientRect();
+    const bar = e.currentTarget.closest("nav")!.getBoundingClientRect();
+    setSearchOrigin({ left: icon.left - bar.left, right: bar.right - icon.right });
+    setShowMobileSearch(true);
+  };
+
+  const closeMobileSearch = () => {
+    setSearchQuery("");
+    setIsSearchFocused(false);
+    setShowMobileSearch(false);
   };
 
   const handleTitleClick = () => {
@@ -130,27 +148,30 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
             
             {/* Mobile Search Icon */}
             <button
-              onClick={() => setShowMobileSearch(v => !v)}
-              className="md:hidden w-9 h-9 flex items-center justify-center rounded-full liquid-pill text-foreground"
+              onClick={openMobileSearch}
+              className={`md:hidden w-9 h-9 flex items-center justify-center rounded-full liquid-pill text-foreground ${showMobileSearch ? "invisible" : ""}`}
               aria-label="Search"
+              aria-expanded={showMobileSearch}
             >
               <Search className="h-4 w-4" />
             </button>
 
             {/* Search Bar */}
             <div className="relative hidden md:block w-64 group">
-              <div className="relative liquid-pill liquid-static rounded-full">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input 
-                  type="text" 
-                  placeholder={t("nav.search")} 
-                  className="pl-9 rounded-full bg-transparent border-0 shadow-none focus-visible:ring-0"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onFocus={() => setIsSearchFocused(true)}
-                  onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
-                />
-              </div>
+              <BorderBeam size="md" theme={theme} active={isSearchFocused} borderRadius={999}>
+                <div className="relative liquid-pill liquid-static rounded-full">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input 
+                    type="text" 
+                    placeholder={t("nav.search")} 
+                    className="pl-9 rounded-full bg-transparent border-0 shadow-none focus-visible:ring-0"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onFocus={() => setIsSearchFocused(true)}
+                    onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
+                  />
+                </div>
+              </BorderBeam>
               
               {/* Search Results Dropdown */}
               {isSearchFocused && searchQuery.length > 0 && (
@@ -194,11 +215,10 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
               <Switch 
                 checked={theme === "dark"} 
                 onCheckedChange={toggleTheme}
-                className="h-6 w-11 data-[state=checked]:bg-cyan-600"
-                thumbClassName="flex h-5 w-5 items-center justify-center data-[state=checked]:translate-x-5"
+                className="h-6 w-11 data-[state=checked]:bg-cyan-600 [--knob:20px]"
                 thumbIcon={
                   theme === "dark"
-                    ? <Moon className="h-3 w-3 text-white" fill="currentColor" strokeWidth={1.5} />
+                    ? <Moon className="h-3 w-3 text-slate-900" fill="currentColor" strokeWidth={1.5} />
                     : <Sun className="h-3.5 w-3.5 text-black" fill="currentColor" strokeWidth={2.4} />
                 }
               />
@@ -208,25 +228,41 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
           </div>
         </div>
 
-        {/* Mobile Search Expandable Row */}
-        {showMobileSearch && (
-          <div className="md:hidden border-t border-white/5 px-4 py-3">
-            <div className="relative liquid-pill liquid-static rounded-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input 
-                type="text" 
-                placeholder={t("nav.search")} 
-                autoFocus
-                className="pl-9 rounded-full bg-transparent border-0 shadow-none focus-visible:ring-0"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onFocus={() => setIsSearchFocused(true)}
-                onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
-              />
-            </div>
+        {/* Phone search: the round icon stretches into a full search bar */}
+        <AnimatePresence>
+          {showMobileSearch && (
+            <motion.div
+              className="md:hidden absolute top-[18px] h-11 z-10"
+              initial={{ left: searchOrigin.left, right: searchOrigin.right }}
+              animate={{ left: 12, right: 12 }}
+              exit={{ left: searchOrigin.left, right: searchOrigin.right, opacity: 0, transition: { duration: 0.22, opacity: { delay: 0.16, duration: 0.06 } } }}
+              transition={{ type: "spring", stiffness: 320, damping: 30 }}
+            >
+              <BorderBeam size="md" theme={theme} borderRadius={999} className="h-full">
+                <div className="relative h-11 overflow-hidden rounded-full border border-foreground/15 bg-background">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input 
+                    type="text" 
+                    placeholder={t("nav.search")} 
+                    autoFocus
+                    className="h-full pl-10 pr-14 rounded-full bg-transparent border-0 shadow-none focus-visible:ring-0"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onFocus={() => setIsSearchFocused(true)}
+                    onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
+                  />
+                </div>
+              </BorderBeam>
+              <div className="absolute right-1.5 top-1.5">
+                <MetalRing>
+                  <button type="button" onClick={closeMobileSearch} aria-label="Close search" className="flex h-8 w-8 items-center justify-center rounded-full bg-card text-foreground">
+                    <X className="h-4 w-4" />
+                  </button>
+                </MetalRing>
+              </div>
 
             {isSearchFocused && searchQuery.length > 0 && (
-              <div className="mt-2 bg-card border border-card-border rounded-xl shadow-2xl overflow-hidden glass-card">
+              <div className="absolute inset-x-0 top-full mt-2 bg-background border border-card-border rounded-xl shadow-2xl overflow-hidden">
                 {searchResults && searchResults.length > 0 ? (
                   <div className="flex flex-col" onMouseDown={(e) => e.preventDefault()}>
                     {searchResults.map(ep => (
@@ -253,8 +289,9 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
                 )}
               </div>
             )}
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </nav>
 
       <Dialog open={showLoginModal} onOpenChange={setShowLoginModal}>

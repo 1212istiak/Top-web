@@ -590,3 +590,54 @@ html.intro-active [data-site-title] { opacity: 0; }
 
 /* --- Inertia layer (tiles and text trail the scroll by a moment) --- */
 .inertia-layer { will-change: transform; }
+
+/* ---------------------------------------------------------------------------
+   Liquid toggle ball. The front edge leaves first and the back edge follows a
+   little late, so the ball stretches like liquid and squashes as it lands.
+   Set --knob (diameter), --knob-h (height, if not round) and --pad per toggle.
+--------------------------------------------------------------------------- */
+.liquid-knob {
+  position: absolute;
+  top: var(--pad, 0px);
+  height: var(--knob-h, var(--knob, 16px));
+  left: var(--pad, 0px);
+  right: calc(100% - var(--pad, 0px) - var(--knob, 16px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.45);
+  pointer-events: none;
+  /* heading left: the left edge leads */
+  transition:
+    left 0.2s cubic-bezier(0.3, 0, 0.2, 1),
+    right 0.34s cubic-bezier(0.35, 0, 0.25, 1.4) 0.08s;
+}
+.liquid-knob[data-state="checked"] {
+  left: calc(100% - var(--pad, 0px) - var(--knob, 16px));
+  right: var(--pad, 0px);
+  /* heading right: the right edge leads */
+  transition:
+    right 0.2s cubic-bezier(0.3, 0, 0.2, 1),
+    left 0.34s cubic-bezier(0.35, 0, 0.25, 1.4) 0.08s;
+}
+
+/* Glass shatter when the player is closed */
+.glass-shard {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: glass-shard-fall;
+  animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 1);
+  animation-fill-mode: both;
+}
+@keyframes glass-shard-fall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  25% { transform: translate(calc(var(--dx) * 0.35), calc(var(--dy) * 0.35)) rotate(calc(var(--turn) * 0.15)); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + var(--fall))) rotate(var(--turn)); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-knob,
+  .liquid-knob[data-state="checked"] { transition: none; }
+}

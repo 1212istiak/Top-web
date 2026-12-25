@@ -17,6 +17,8 @@ import { InertiaLayer } from "@/components/inertia-layer";
 import { SideCarousel } from "@/components/side-carousel";
 import { EpisodeTile, SpecialTile, type TileEpisode } from "@/components/episode-tile";
 import { useT } from "@/lib/i18n";
+import { BorderBeam } from "border-beam";
+import { useHtmlTheme } from "@/hooks/use-html-theme";
 
 // The "Sort by Genre" switch: sits beside the genre pills, and moves to the top
 // right of the All Episodes row once the page is sorted by genre.
@@ -35,10 +37,7 @@ function SortByGenreToggle({ on, onToggle, label }: { on: boolean; onToggle: () 
         aria-hidden="true"
         className={`relative inline-block h-4 w-7 rounded-full transition-colors ${on ? "bg-white/40" : "bg-foreground/20"}`}
       >
-        <span
-          className="absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-transform duration-300"
-          style={{ left: 2, transform: on ? "translateX(12px)" : "translateX(0)" }}
-        />
+        <span className="liquid-knob [--knob:12px] [--pad:2px]" data-state={on ? "checked" : "unchecked"} />
       </span>
       {label}
     </button>
@@ -47,6 +46,7 @@ function SortByGenreToggle({ on, onToggle, label }: { on: boolean; onToggle: () 
 
 export function Home() {
   const t = useT();
+  const htmlTheme = useHtmlTheme();
   const { data: settings } = useGetSettings();
   const { data: trailer } = useGetTrailer();
   const { data: allEpisodes, isLoading: isEpisodesLoading } = useListEpisodes();
@@ -192,15 +192,17 @@ export function Home() {
                 <Play className="mr-2 h-5 w-5 fill-current" /> {t("hero.watchLatest")}
               </Button>
 
-              <Button
-                size="lg"
-                variant="outline"
-                className="text-lg h-14 px-8 rounded-full font-bold liquid-pill text-foreground hover:text-foreground"
-                onClick={() => setShowTrailerModal(true)}
-                disabled={!trailer?.primaryServerUrl && !trailer?.backupServerUrl}
-              >
-                <Calendar className="mr-2 h-5 w-5" /> {t("hero.upcoming")}
-              </Button>
+              <BorderBeam size="md" theme={htmlTheme} active={!!(trailer?.primaryServerUrl || trailer?.backupServerUrl)} borderRadius={999}>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full text-lg h-14 px-8 rounded-full font-bold liquid-pill text-foreground hover:text-foreground"
+                  onClick={() => setShowTrailerModal(true)}
+                  disabled={!trailer?.primaryServerUrl && !trailer?.backupServerUrl}
+                >
+                  <Calendar className="mr-2 h-5 w-5" /> {t("hero.upcoming")}
+                </Button>
+              </BorderBeam>
             </div>
           </section>
 
