@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Living sky.
 //
@@ -104,6 +104,9 @@ const INTERACTIVE = "a,button,input,textarea,select,label,video,iframe,[role=but
 
 export function SparkleBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Phones can wipe every canvas when graphics memory runs short. A new
+  // generation sets the whole sky up again.
+  const [generation, setGeneration] = useState(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -737,6 +740,9 @@ export function SparkleBackground() {
         acc = 0;
       }
       clock += dt;
+      // a graphics reset also drops the scale, which would draw the sky into
+      // the top left corner only, so set it again on every frame
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (document.documentElement.classList.contains("dark")) drawNight(dt);
       else drawDay(dt);
     };
@@ -747,6 +753,9 @@ export function SparkleBackground() {
       last = performance.now();
     };
 
+    // the sprites (glows, clouds) are blank after a reset too: rebuild them
+    const onRestored = () => setGeneration((g) => g + 1);
+    canvas.addEventListener("contextrestored", onRestored);
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
@@ -758,6 +767,7 @@ export function SparkleBackground() {
 
     return () => {
       cancelAnimationFrame(raf);
+      canvas.removeEventListener("contextrestored", onRestored);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointerdown", onPointerDown);
@@ -765,7 +775,7 @@ export function SparkleBackground() {
       window.removeEventListener("mousemove", onMove);
       document.documentElement.removeEventListener("mouseleave", onLeave);
     };
-  }, []);
+  }, [generation]);
 
   return (
     <canvas
