@@ -18,6 +18,7 @@ import { SideCarousel } from "@/components/side-carousel";
 import { EpisodeTile, SpecialTile, type TileEpisode } from "@/components/episode-tile";
 import { useT } from "@/lib/i18n";
 import { BorderBeam } from "border-beam";
+import { MetalPill } from "@/components/fx/metal-ring";
 import { useHtmlTheme } from "@/hooks/use-html-theme";
 
 // The "Sort by Genre" switch: sits beside the genre pills, and moves to the top
@@ -183,14 +184,16 @@ export function Home() {
             </h1>
 
             <div className="flex flex-col sm:flex-row gap-4 pt-8">
-              <Button
-                size="lg"
-                className="text-lg h-14 px-8 text-white rounded-full font-bold liquid-pill liquid-pill-active"
-                onClick={() => latestEpisode && setActiveEpisodeId(latestEpisode.id)}
-                disabled={!latestEpisode}
-              >
-                <Play className="mr-2 h-5 w-5 fill-current" /> {t("hero.watchLatest")}
-              </Button>
+              <MetalPill>
+                <Button
+                  size="lg"
+                  className="w-full text-lg h-[46px] px-7 text-white rounded-full font-bold liquid-pill liquid-pill-active"
+                  onClick={() => latestEpisode && setActiveEpisodeId(latestEpisode.id)}
+                  disabled={!latestEpisode}
+                >
+                  <Play className="mr-2 h-5 w-5 fill-current" /> {t("hero.watchLatest")}
+                </Button>
+              </MetalPill>
 
               <BorderBeam size="md" theme={htmlTheme} active={!!(trailer?.primaryServerUrl || trailer?.backupServerUrl)} borderRadius={999}>
                 <Button
