@@ -641,3 +641,40 @@ html.intro-active [data-site-title] { opacity: 0; }
   .liquid-knob,
   .liquid-knob[data-state="checked"] { transition: none; }
 }
+
+/* ---------- liquid metal ring ---------- */
+@property --metal-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.metal-ring {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  padding: 3px;
+  /* two sweeps turning opposite ways make the highlights pool and split */
+  background:
+    conic-gradient(from calc(var(--metal-angle) * -2), transparent 0deg, rgba(255, 255, 255, 0.85) 30deg, transparent 75deg, transparent 180deg, rgba(120, 225, 255, 0.7) 215deg, transparent 260deg),
+    conic-gradient(from var(--metal-angle), #f8fafc, #64748b 45deg, #e2e8f0 90deg, #334155 135deg, #ffffff 175deg, #f9a8d4 195deg, #94a3b8 225deg, #f1f5f9 270deg, #475569 310deg, #fde68a 335deg, #f8fafc);
+  box-shadow: 0 0 0 1px rgba(51, 65, 85, 0.45), 0 2px 8px rgba(15, 23, 42, 0.3);
+  animation: metal-flow 5s linear infinite;
+}
+
+.metal-ring-pill {
+  display: flex;
+  padding: 4px;
+}
+
+@keyframes metal-flow {
+  to {
+    --metal-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metal-ring {
+    animation: none;
+  }
+}

@@ -255,7 +255,7 @@ export function Navbar({ onSelectEpisode }: { onSelectEpisode?: (id: number) => 
               </BorderBeam>
               <div className="absolute right-1.5 top-1.5">
                 <MetalRing>
-                  <button type="button" onClick={closeMobileSearch} aria-label="Close search" className="flex h-8 w-8 items-center justify-center rounded-full bg-card text-foreground">
+                  <button type="button" onClick={closeMobileSearch} aria-label="Close search" className="flex h-8 w-8 items-center justify-center rounded-full bg-background text-foreground">
                     <X className="h-4 w-4" />
                   </button>
                 </MetalRing>

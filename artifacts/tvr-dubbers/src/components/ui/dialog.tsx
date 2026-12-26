@@ -44,7 +44,7 @@ const DialogContent = React.forwardRef<
       {children}
       {!hideClose && (
         <div className="absolute right-3 top-3 z-30">
-          <MetalRing onDark>
+          <MetalRing>
             <DialogPrimitive.Close className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0b1220] text-white hover:text-red-300 disabled:pointer-events-none">
               <X className="h-4 w-4" />
               <span className="sr-only">Close</span>

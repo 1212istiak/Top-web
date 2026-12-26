@@ -226,7 +226,7 @@ export function MoreSheet({
         <div className="mb-4 flex items-center justify-between">
           <span className="text-sm font-medium text-foreground">More</span>
           <MetalRing>
-            <button onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full bg-card text-foreground">
+            <button onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full bg-background text-foreground">
               <X className="h-5 w-5" />
             </button>
           </MetalRing>
