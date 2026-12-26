@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { MetalRing } from "@/components/fx/metal-ring";
-import { GlassShatter, type Shatter } from "@/components/fx/glass-shatter";
+import { shatter } from "@/components/fx/shatter";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -57,8 +57,6 @@ export function VideoModal({
   getNeighbors: (id: number) => EpisodeNeighbors;
 }) {
   const [panels, setPanels] = useState<Panel[]>([]);
-  const [shatter, setShatter] = useState<Shatter | null>(null);
-  const clearShatter = useCallback(() => setShatter(null), []);
   const keyRef = useRef(0);
   const dirRef = useRef<"next" | "prev" | null>(null);
   const busy = panels.some((p) => p.anim !== "none");
@@ -105,8 +103,6 @@ export function VideoModal({
     );
 
   return (
-    <>
-    {shatter && <GlassShatter shatter={shatter} onDone={clearShatter} />}
     <Dialog open={!!episodeId} onOpenChange={(open) => !open && onClose()}>
       {/* Transparent full-screen stage; the visible pop-ups are the panels */}
       <DialogContent
@@ -124,12 +120,10 @@ export function VideoModal({
             getNeighbors={getNeighbors}
             onGo={onGo}
             onAnimDone={() => settle(p.key)}
-            onShatter={setShatter}
           />
         ))}
       </DialogContent>
     </Dialog>
-    </>
   );
 }
 
@@ -140,7 +134,6 @@ function PlayerPanel({
   getNeighbors,
   onGo,
   onAnimDone,
-  onShatter,
 }: {
   episodeId: number;
   anim: PanelAnim;
@@ -148,7 +141,6 @@ function PlayerPanel({
   getNeighbors: (id: number) => EpisodeNeighbors;
   onGo: (id: number | null, dir: "next" | "prev") => void;
   onAnimDone: () => void;
-  onShatter: (shatter: Shatter) => void;
 }) {
   const queryClient = useQueryClient();
   const [server, setServer] = useState<"primary" | "backup">("primary");
@@ -255,19 +247,8 @@ function PlayerPanel({
             <DialogPrimitive.Close
               className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0b1220] text-white hover:text-red-300"
               onClick={(e) => {
-                const panel = e.currentTarget.closest("[data-player-panel]");
-                if (!panel || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-                const box = panel.getBoundingClientRect();
-                const hit = e.currentTarget.getBoundingClientRect();
-                onShatter({
-                  left: box.left,
-                  top: box.top,
-                  width: box.width,
-                  height: box.height,
-                  x: hit.left + hit.width / 2 - box.left,
-                  y: hit.top + hit.height / 2 - box.top,
-                  image: episode?.thumbnailUrl || null,
-                });
+                const panel = e.currentTarget.closest<HTMLElement>("[data-player-panel]");
+                if (panel) shatter(panel, e.currentTarget, episode?.thumbnailUrl || null);
               }}
             >
               <X className="h-4 w-4" />
@@ -298,7 +279,7 @@ function PlayerPanel({
           <div className="contents md:flex md:flex-1 md:flex-col md:overflow-y-auto custom-scrollbar">
             
             {/* Player Wrapper */}
-            <div className="w-full bg-black aspect-video relative flex-shrink-0 sticky top-0 z-20 md:static md:z-auto">
+            <div data-video-frame className="w-full bg-black aspect-video relative flex-shrink-0 sticky top-0 z-20 md:static md:z-auto">
               {(!primaryUrl && !backupUrl) ? (
                 <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
                   Video not available
@@ -381,7 +362,7 @@ function PlayerPanel({
               </h3>
             </div>
             
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar max-h-[45dvh] md:max-h-none">
+            <div data-shard-trim className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar max-h-[45dvh] md:max-h-none">
               {comments?.length === 0 ? (
                 <div className="h-full py-8 flex items-center justify-center text-sm text-muted-foreground text-center">
                   Be the first to comment!

@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SmartPlayer } from "@/components/smart-player";
+import { shatter } from "@/components/fx/shatter";
 
 export function TrailerModal({
   open,
   onClose,
   title,
   genre,
+  thumbnailUrl,
   primaryServerUrl,
   backupServerUrl,
 }: {
@@ -15,6 +17,7 @@ export function TrailerModal({
   onClose: () => void;
   title?: string | null;
   genre?: string | null;
+  thumbnailUrl?: string | null;
   primaryServerUrl?: string | null;
   backupServerUrl?: string | null;
 }) {
@@ -29,7 +32,13 @@ export function TrailerModal({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-5xl w-[95vw] p-0 bg-card/90 backdrop-blur-xl border-card-border overflow-hidden flex flex-col max-h-[90vh]">
+      <DialogContent
+        data-player-panel
+        onClosePress={(e) => {
+          const panel = e.currentTarget.closest<HTMLElement>("[data-player-panel]");
+          if (panel) shatter(panel, e.currentTarget, thumbnailUrl || null);
+        }}
+        className="max-w-5xl w-[95vw] p-0 bg-card/90 backdrop-blur-xl border-card-border overflow-hidden flex flex-col max-h-[90vh]">
         <DialogTitle className="sr-only">{title || "Trailer"}</DialogTitle>
         <DialogDescription className="sr-only">Watch the trailer</DialogDescription>
 
@@ -40,7 +49,7 @@ export function TrailerModal({
           </div>
         </div>
 
-        <div className="w-full bg-black aspect-video relative flex-shrink-0">
+        <div data-video-frame className="w-full bg-black aspect-video relative flex-shrink-0">
           {(!primaryServerUrl && !backupServerUrl) ? (
             <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
               Trailer not available

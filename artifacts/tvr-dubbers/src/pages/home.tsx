@@ -420,6 +420,7 @@ export function Home() {
         onClose={() => setShowTrailerModal(false)}
         title={trailer?.title}
         genre={trailer?.genre}
+        thumbnailUrl={trailer?.thumbnailUrl}
         primaryServerUrl={trailer?.primaryServerUrl}
         backupServerUrl={trailer?.backupServerUrl}
       />

@@ -29,8 +29,12 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { hideClose?: boolean }
->(({ className, children, hideClose, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+    hideClose?: boolean;
+    /** Runs when the ✕ is pressed, before the pop-up starts closing */
+    onClosePress?: React.MouseEventHandler<HTMLButtonElement>;
+  }
+>(({ className, children, hideClose, onClosePress, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
@@ -45,7 +49,7 @@ const DialogContent = React.forwardRef<
       {!hideClose && (
         <div className="absolute right-3 top-3 z-30">
           <MetalRing>
-            <DialogPrimitive.Close className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0b1220] text-white hover:text-red-300 disabled:pointer-events-none">
+            <DialogPrimitive.Close onClick={onClosePress} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0b1220] text-white hover:text-red-300 disabled:pointer-events-none">
               <X className="h-4 w-4" />
               <span className="sr-only">Close</span>
             </DialogPrimitive.Close>

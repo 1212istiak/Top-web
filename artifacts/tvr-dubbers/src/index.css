@@ -623,17 +623,29 @@ html.intro-active [data-site-title] { opacity: 0; }
     left 0.34s cubic-bezier(0.35, 0, 0.25, 1.4) 0.08s;
 }
 
-/* Glass shatter when the player is closed */
+/* Glass shatter when the player is closed: each .glass-shard holds its own copy
+   of the pop-up, which must stay frozen while the piece flies */
+.shard-copy,
+.shard-copy *,
+.shard-copy *::before,
+.shard-copy *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.shard-copy { will-change: auto !important; }
+/* The pop-up's blur is switched off in the pieces, so give them a solid body */
+html:not(.dark) .shard-copy { background-color: rgb(226, 232, 240) !important; }
+html.dark .shard-copy { background-color: rgb(7, 11, 20) !important; }
 .glass-shard {
-  transform-box: fill-box;
-  transform-origin: center;
   animation-name: glass-shard-fall;
   animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 1);
   animation-fill-mode: both;
 }
 @keyframes glass-shard-fall {
   0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-  25% { transform: translate(calc(var(--dx) * 0.35), calc(var(--dy) * 0.35)) rotate(calc(var(--turn) * 0.15)); opacity: 1; }
+  /* cracked but still in place for a moment, so it reads as this pop-up breaking */
+  16% { transform: translate(calc(var(--dx) * 0.06), calc(var(--dy) * 0.06)) rotate(0deg); opacity: 1; }
+  40% { transform: translate(calc(var(--dx) * 0.45), calc(var(--dy) * 0.45)) rotate(calc(var(--turn) * 0.2)); opacity: 1; }
   100% { transform: translate(var(--dx), calc(var(--dy) + var(--fall))) rotate(var(--turn)); opacity: 0; }
 }
 
