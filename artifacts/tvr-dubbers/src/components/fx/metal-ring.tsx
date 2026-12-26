@@ -14,13 +14,13 @@ export function MetalRing({ children, onDark = false }: { children: ReactElement
 }
 
 /**
- * The same ring around a pill button. The ring is thin, so it gets a dark bezel
- * to shine against; the button sits inside it and keeps its own colour.
+ * The same ring around a pill button, made thicker than the library default (1px
+ * looked like a plain black border on phones). No halo: it showed as a smudge.
  */
 export function MetalPill({ children }: { children: ReactElement }) {
   return (
-    <MetalFx variant="button" preset="chromatic" theme="dark" className="rounded-full" paused={prefersReducedMotion()} style={{ background: "#0b1220" }}>
-      <div className="w-full rounded-full p-[5px]">{children}</div>
+    <MetalFx variant="button" preset="chromatic" theme="dark" ringCssPx={4} disableGlow className="rounded-full" paused={prefersReducedMotion()} style={{ background: "#0b1220" }}>
+      <div className="w-full rounded-full p-[4px]">{children}</div>
     </MetalFx>
   );
 }

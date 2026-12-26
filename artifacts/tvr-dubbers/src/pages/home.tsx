@@ -187,7 +187,7 @@ export function Home() {
               <MetalPill>
                 <Button
                   size="lg"
-                  className="w-full text-lg h-[46px] px-7 text-white rounded-full font-bold liquid-pill liquid-pill-active"
+                  className="w-full text-lg h-12 px-7 text-white rounded-full font-bold liquid-pill liquid-pill-active"
                   onClick={() => latestEpisode && setActiveEpisodeId(latestEpisode.id)}
                   disabled={!latestEpisode}
                 >
