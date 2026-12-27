@@ -33,6 +33,7 @@ export const ListEpisodesResponseItem = zod.object({
   "thumbnailUrl": zod.string().nullish(),
   "primaryServerUrl": zod.string().nullish(),
   "backupServerUrl": zod.string().nullish(),
+  "youtubeUrl": zod.string().nullish(),
   "isSpecial": zod.boolean(),
   "createdAt": zod.string(),
   "viewCount": zod.number()
@@ -54,6 +55,7 @@ export const CreateEpisodeBody = zod.object({
   "thumbnailUrl": zod.string().optional(),
   "primaryServerUrl": zod.string().optional(),
   "backupServerUrl": zod.string().optional(),
+  "youtubeUrl": zod.string().optional(),
   "isSpecial": zod.boolean().optional()
 })
 
@@ -66,6 +68,7 @@ export const CreateEpisodeResponse = zod.object({
   "thumbnailUrl": zod.string().nullish(),
   "primaryServerUrl": zod.string().nullish(),
   "backupServerUrl": zod.string().nullish(),
+  "youtubeUrl": zod.string().nullish(),
   "isSpecial": zod.boolean(),
   "createdAt": zod.string(),
   "viewCount": zod.number()
@@ -88,6 +91,7 @@ export const GetEpisodeResponse = zod.object({
   "thumbnailUrl": zod.string().nullish(),
   "primaryServerUrl": zod.string().nullish(),
   "backupServerUrl": zod.string().nullish(),
+  "youtubeUrl": zod.string().nullish(),
   "isSpecial": zod.boolean(),
   "createdAt": zod.string(),
   "viewCount": zod.number()
@@ -112,6 +116,7 @@ export const UpdateEpisodeBody = zod.object({
   "thumbnailUrl": zod.string().optional(),
   "primaryServerUrl": zod.string().optional(),
   "backupServerUrl": zod.string().optional(),
+  "youtubeUrl": zod.string().optional(),
   "isSpecial": zod.boolean().optional()
 })
 
@@ -124,6 +129,7 @@ export const UpdateEpisodeResponse = zod.object({
   "thumbnailUrl": zod.string().nullish(),
   "primaryServerUrl": zod.string().nullish(),
   "backupServerUrl": zod.string().nullish(),
+  "youtubeUrl": zod.string().nullish(),
   "isSpecial": zod.boolean(),
   "createdAt": zod.string(),
   "viewCount": zod.number()
@@ -172,6 +178,7 @@ export const GetEpisodeStatsResponse = zod.object({
   "thumbnailUrl": zod.string().nullish(),
   "primaryServerUrl": zod.string().nullish(),
   "backupServerUrl": zod.string().nullish(),
+  "youtubeUrl": zod.string().nullish(),
   "isSpecial": zod.boolean(),
   "createdAt": zod.string(),
   "viewCount": zod.number()

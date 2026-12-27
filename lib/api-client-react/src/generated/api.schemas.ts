@@ -22,6 +22,8 @@ export interface Episode {
   primaryServerUrl?: string | null;
   /** @nullable */
   backupServerUrl?: string | null;
+  /** @nullable */
+  youtubeUrl?: string | null;
   isSpecial: boolean;
   createdAt: string;
   viewCount: number;
@@ -36,6 +38,7 @@ export interface EpisodeInput {
   thumbnailUrl?: string;
   primaryServerUrl?: string;
   backupServerUrl?: string;
+  youtubeUrl?: string;
   isSpecial?: boolean;
 }
 
@@ -48,6 +51,7 @@ export interface EpisodeUpdate {
   thumbnailUrl?: string;
   primaryServerUrl?: string;
   backupServerUrl?: string;
+  youtubeUrl?: string;
   isSpecial?: boolean;
 }
 

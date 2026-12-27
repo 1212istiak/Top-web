@@ -15,5 +15,6 @@ export interface EpisodeInput {
   thumbnailUrl?: string;
   primaryServerUrl?: string;
   backupServerUrl?: string;
+  youtubeUrl?: string;
   isSpecial?: boolean;
 }

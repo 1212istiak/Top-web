@@ -11,6 +11,8 @@ export const episodesTable = pgTable("episodes", {
   thumbnailUrl: text("thumbnail_url"),
   primaryServerUrl: text("primary_server_url"),
   backupServerUrl: text("backup_server_url"),
+  // YouTube upload of this episode, used only for its view count.
+  youtubeUrl: text("youtube_url"),
   isSpecial: boolean("is_special").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   viewCount: integer("view_count").notNull().default(0),

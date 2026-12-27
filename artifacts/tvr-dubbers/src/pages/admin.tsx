@@ -207,6 +207,7 @@ function EpisodesTab() {
             onSuccess={() => {
               setIsFormOpen(false);
               queryClient.invalidateQueries({ queryKey: getListEpisodesQueryKey() });
+              queryClient.invalidateQueries({ queryKey: ["youtube-views"] });
             }}
           />
         </DialogContent>
@@ -228,6 +229,7 @@ function EpisodeForm({ episode, onSuccess }: { episode?: any, onSuccess: () => v
     thumbnailUrl: episode?.thumbnailUrl || "",
     primaryServerUrl: episode?.primaryServerUrl || "",
     backupServerUrl: episode?.backupServerUrl || "",
+    youtubeUrl: episode?.youtubeUrl || "",
     isSpecial: episode?.isSpecial || false,
   });
 
@@ -241,6 +243,7 @@ function EpisodeForm({ episode, onSuccess }: { episode?: any, onSuccess: () => v
       thumbnailUrl: formData.thumbnailUrl,
       primaryServerUrl: formData.primaryServerUrl,
       backupServerUrl: formData.backupServerUrl,
+      youtubeUrl: formData.youtubeUrl.trim(),
       isSpecial: formData.isSpecial,
     };
 
@@ -298,6 +301,12 @@ function EpisodeForm({ episode, onSuccess }: { episode?: any, onSuccess: () => v
       <div className="space-y-2">
         <label className="text-xs text-muted-foreground">Backup Server URL (Rumble)</label>
         <Input value={formData.backupServerUrl} onChange={e => setFormData({...formData, backupServerUrl: e.target.value})} />
+      </div>
+
+      <div className="space-y-2">
+        <label className="text-xs text-muted-foreground">YouTube link (for the view count)</label>
+        <Input value={formData.youtubeUrl} placeholder="https://youtu.be/..." onChange={e => setFormData({...formData, youtubeUrl: e.target.value})} />
+        <p className="text-xs text-muted-foreground">Paste this episode's YouTube video link so the tile shows its YouTube views.</p>
       </div>
 
       <div className="flex items-center space-x-2 pt-2">

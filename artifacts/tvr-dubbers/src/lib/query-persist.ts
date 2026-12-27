@@ -15,7 +15,8 @@ export function hydrateQueries(client: QueryClient): boolean {
     const saved = JSON.parse(raw) as { t: number; items: [string, unknown][] };
     if (!saved?.items?.length || Date.now() - saved.t > MAX_AGE_MS) return false;
     for (const [key, data] of saved.items) {
-      client.setQueryData(JSON.parse(key), data);
+      // Keep the real age of the saved copy, so it is not treated as freshly loaded.
+      client.setQueryData(JSON.parse(key), data, { updatedAt: saved.t });
     }
     return true;
   } catch {

@@ -25,6 +25,7 @@ function formatEpisode(ep: typeof episodesTable.$inferSelect) {
     thumbnailUrl: ep.thumbnailUrl,
     primaryServerUrl: ep.primaryServerUrl,
     backupServerUrl: ep.backupServerUrl,
+    youtubeUrl: ep.youtubeUrl,
     isSpecial: ep.isSpecial,
     createdAt: ep.createdAt instanceof Date ? ep.createdAt.toISOString() : String(ep.createdAt),
     viewCount: ep.viewCount,
@@ -74,6 +75,7 @@ router.post("/episodes", requireAdmin, async (req, res): Promise<void> => {
     thumbnailUrl: data.thumbnailUrl,
     primaryServerUrl: data.primaryServerUrl,
     backupServerUrl: data.backupServerUrl,
+    youtubeUrl: data.youtubeUrl,
     isSpecial: data.isSpecial ?? false,
   }).returning();
 
@@ -137,6 +139,7 @@ router.patch("/episodes/:id", requireAdmin, async (req, res): Promise<void> => {
   if (d.thumbnailUrl !== undefined) updateData.thumbnailUrl = d.thumbnailUrl;
   if (d.primaryServerUrl !== undefined) updateData.primaryServerUrl = d.primaryServerUrl;
   if (d.backupServerUrl !== undefined) updateData.backupServerUrl = d.backupServerUrl;
+  if (d.youtubeUrl !== undefined) updateData.youtubeUrl = d.youtubeUrl;
   if (d.isSpecial !== undefined) updateData.isSpecial = d.isSpecial;
 
   const [episode] = await db.update(episodesTable).set(updateData).where(eq(episodesTable.id, params.data.id)).returning();

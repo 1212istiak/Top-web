@@ -2,6 +2,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { seedDatabase } from "./seed";
 import { ensureJerinTables } from "./lib/jerin-schema";
+import { ensureEpisodeColumns } from "./lib/episode-columns";
 
 const rawPort = process.env["PORT"];
 
@@ -18,7 +19,7 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 // Seed DB then start server
-ensureJerinTables().then(() => seedDatabase()).then(() => {
+ensureJerinTables().then(ensureEpisodeColumns).then(() => seedDatabase()).then(() => {
   app.listen(port, (err) => {
     if (err) {
       logger.error({ err }, "Error listening on port");

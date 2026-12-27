@@ -19,6 +19,8 @@ export interface Episode {
   primaryServerUrl?: string | null;
   /** @nullable */
   backupServerUrl?: string | null;
+  /** @nullable */
+  youtubeUrl?: string | null;
   isSpecial: boolean;
   createdAt: string;
   viewCount: number;

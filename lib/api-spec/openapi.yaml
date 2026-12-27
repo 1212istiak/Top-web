@@ -532,6 +532,8 @@ components:
           type: ["string", "null"]
         backupServerUrl:
           type: ["string", "null"]
+        youtubeUrl:
+          type: ["string", "null"]
         isSpecial:
           type: boolean
         createdAt:
@@ -558,6 +560,8 @@ components:
           type: string
         backupServerUrl:
           type: string
+        youtubeUrl:
+          type: string
         isSpecial:
           type: boolean
 
@@ -578,6 +582,8 @@ components:
         primaryServerUrl:
           type: string
         backupServerUrl:
+          type: string
+        youtubeUrl:
           type: string
         isSpecial:
           type: boolean
