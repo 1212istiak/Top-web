@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { canZoom, FullscreenFrame } from "@/components/fullscreen-frame";
 
 // SmartPlayer
 //
@@ -70,54 +70,6 @@ iframe,video,embed,object{width:100%;height:100%;border:0;display:block;}
 </style></head><body>${rawHtml}</body></html>`;
 }
 
-/**
- * Turns the screen sideways while the player is full screen. Needed because a
- * phone with auto-rotate off (or the installed app) would otherwise stay upright.
- * Devices that can't lock rotation (desktop, iPhone) just ignore it.
- */
-function useLandscapeFullscreen() {
-  const player = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const orientation = window.screen?.orientation as
-      | (ScreenOrientation & { lock?: (o: "landscape") => Promise<void> })
-      | undefined;
-    if (!orientation?.lock) return;
-    let locked = false;
-
-    const release = () => {
-      if (!locked) return;
-      locked = false;
-      try {
-        orientation.unlock();
-      } catch {
-        /* nothing was locked */
-      }
-    };
-    const onChange = () => {
-      // For an embedded player the page sees the iframe itself as full screen
-      const full = document.fullscreenElement;
-      if (!full || full !== player.current) return release();
-      // A tall video file is better left upright
-      if (full instanceof HTMLVideoElement && full.videoHeight > full.videoWidth) return;
-      locked = true;
-      orientation.lock!("landscape").catch(() => {
-        locked = false;
-      });
-    };
-
-    document.addEventListener("fullscreenchange", onChange);
-    return () => {
-      document.removeEventListener("fullscreenchange", onChange);
-      release();
-    };
-  }, []);
-
-  return (el: HTMLElement | null) => {
-    player.current = el;
-  };
-}
-
 export function SmartPlayer({
   value,
   className,
@@ -125,7 +77,6 @@ export function SmartPlayer({
   value: string | null | undefined;
   className?: string;
 }) {
-  const playerRef = useLandscapeFullscreen();
   const trimmed = (value || "").trim();
   if (!trimmed) return null;
 
@@ -134,14 +85,18 @@ export function SmartPlayer({
   // (including document.write-based ad embeds) execute normally.
   if (looksLikeHtmlEmbed(trimmed)) {
     return (
-      <iframe
-        ref={playerRef}
-        srcDoc={buildSandboxDoc(trimmed)}
-        className={className}
-        allowFullScreen
-        allow="autoplay; fullscreen; picture-in-picture; monetization; encrypted-media"
-        sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-presentation"
-      />
+      <FullscreenFrame>
+        {(ref) => (
+          <iframe
+            ref={ref}
+            srcDoc={buildSandboxDoc(trimmed)}
+            className={className}
+            allowFullScreen
+            allow="autoplay; fullscreen; picture-in-picture; monetization; encrypted-media"
+            sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-presentation"
+          />
+        )}
+      </FullscreenFrame>
     );
   }
 
@@ -149,19 +104,28 @@ export function SmartPlayer({
 
   if (normalized.kind === "video") {
     return (
-      <video ref={playerRef} controls className={className} src={normalized.src}>
-        Your browser does not support the video tag.
-      </video>
+      <FullscreenFrame>
+        {(ref) => (
+          // where zoom works, the frame's own full screen button replaces this one
+          <video ref={ref} controls controlsList={canZoom() ? "nofullscreen" : undefined} className={className} src={normalized.src}>
+            Your browser does not support the video tag.
+          </video>
+        )}
+      </FullscreenFrame>
     );
   }
 
   return (
-    <iframe
-      ref={playerRef}
-      src={normalized.src}
-      className={className}
-      allowFullScreen
-      allow="autoplay; fullscreen; picture-in-picture; monetization; encrypted-media"
-    />
+    <FullscreenFrame>
+      {(ref) => (
+        <iframe
+          ref={ref}
+          src={normalized.src}
+          className={className}
+          allowFullScreen
+          allow="autoplay; fullscreen; picture-in-picture; monetization; encrypted-media"
+        />
+      )}
+    </FullscreenFrame>
   );
 }
