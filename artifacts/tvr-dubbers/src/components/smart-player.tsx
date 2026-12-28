@@ -1,4 +1,5 @@
-import { canZoom, FullscreenFrame } from "@/components/fullscreen-frame";
+import { canZoom, FullscreenFrame, type PlayerControls } from "@/components/fullscreen-frame";
+import type { Ref } from "react";
 
 // SmartPlayer
 //
@@ -73,9 +74,11 @@ iframe,video,embed,object{width:100%;height:100%;border:0;display:block;}
 export function SmartPlayer({
   value,
   className,
+  controls,
 }: {
   value: string | null | undefined;
   className?: string;
+  controls?: Ref<PlayerControls>;
 }) {
   const trimmed = (value || "").trim();
   if (!trimmed) return null;
@@ -85,7 +88,7 @@ export function SmartPlayer({
   // (including document.write-based ad embeds) execute normally.
   if (looksLikeHtmlEmbed(trimmed)) {
     return (
-      <FullscreenFrame>
+      <FullscreenFrame controls={controls}>
         {(ref) => (
           <iframe
             ref={ref}
@@ -104,7 +107,7 @@ export function SmartPlayer({
 
   if (normalized.kind === "video") {
     return (
-      <FullscreenFrame>
+      <FullscreenFrame controls={controls}>
         {(ref) => (
           // where zoom works, the frame's own full screen button replaces this one
           <video ref={ref} controls controlsList={canZoom() ? "nofullscreen" : undefined} className={className} src={normalized.src}>
@@ -116,7 +119,7 @@ export function SmartPlayer({
   }
 
   return (
-    <FullscreenFrame>
+    <FullscreenFrame controls={controls}>
       {(ref) => (
         <iframe
           ref={ref}

@@ -1,7 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SmartPlayer } from "@/components/smart-player";
+import { ZoomButton } from "@/components/zoom-button";
+import type { PlayerControls } from "@/components/fullscreen-frame";
 import { shatter } from "@/components/fx/shatter";
 
 export function TrailerModal({
@@ -22,6 +24,7 @@ export function TrailerModal({
   backupServerUrl?: string | null;
 }) {
   const [server, setServer] = useState<"primary" | "backup">("primary");
+  const player = useRef<PlayerControls>(null);
 
   // Reset the server tab back to primary each time the modal is reopened
   useEffect(() => {
@@ -55,9 +58,11 @@ export function TrailerModal({
               Trailer not available
             </div>
           ) : (
-            <SmartPlayer value={activeUrl} className="w-full h-full border-0" />
+            <SmartPlayer controls={player} value={activeUrl} className="w-full h-full border-0" />
           )}
         </div>
+
+        {activeUrl && <ZoomButton player={player} className="mx-4 w-auto last:mb-4" />}
 
         {(primaryServerUrl && backupServerUrl) && (
           <div className="p-4">

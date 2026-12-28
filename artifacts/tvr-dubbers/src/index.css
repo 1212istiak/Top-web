@@ -690,3 +690,18 @@ html.dark .shard-copy { background-color: rgb(7, 11, 20) !important; }
     animation: none;
   }
 }
+
+/* Player lifted over the whole window where there is no full screen (iPhone) */
+[data-player-frame]:popover-open {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+}

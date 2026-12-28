@@ -23,6 +23,8 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { SmartPlayer } from "@/components/smart-player";
+import { ZoomButton } from "@/components/zoom-button";
+import type { PlayerControls } from "@/components/fullscreen-frame";
 
 export type EpisodeNeighbors = { prev: number | null; next: number | null };
 type PanelAnim = "none" | "in-left" | "in-right" | "out-left" | "out-right";
@@ -143,6 +145,7 @@ function PlayerPanel({
   onAnimDone: () => void;
 }) {
   const queryClient = useQueryClient();
+  const player = useRef<PlayerControls>(null);
   const [server, setServer] = useState<"primary" | "backup">("primary");
   const [visitorId] = useState(() => {
     let vid = localStorage.getItem("tvr_visitor_id");
@@ -285,11 +288,13 @@ function PlayerPanel({
                   Video not available
                 </div>
               ) : (
-                frozen ? null : <SmartPlayer value={activeUrl} className="w-full h-full border-0" />
+                frozen ? null : <SmartPlayer controls={player} value={activeUrl} className="w-full h-full border-0" />
               )}
             </div>
 
             <div className="p-4 space-y-6 shrink-0">
+              {activeUrl && <ZoomButton player={player} />}
+
               {/* Server Switcher */}
               <div className="flex flex-nowrap items-center justify-between gap-2">
                 <Tabs value={activeServer} onValueChange={(v) => setServer(v as "primary" | "backup")} className="w-auto min-w-0 shrink">

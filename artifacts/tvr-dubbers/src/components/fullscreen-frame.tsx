@@ -1,16 +1,33 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { Maximize, Minimize } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
+import { Maximize, Minimize, ZoomIn } from "lucide-react";
 
-/**
- * Zoom is for phones and tablets: a computer keeps the player's own full screen,
- * and iPhone has no full screen for anything but a video (which zooms by itself).
- */
+/** What a button outside the player can ask of it. */
+export type PlayerControls = { fullscreen: () => void };
+
+/** Zoom is for phones and tablets: a computer keeps the player's own full screen. */
 export function canZoom() {
-  return window.matchMedia("(pointer: coarse)").matches && !!document.fullscreenEnabled;
+  return (
+    window.matchMedia("(pointer: coarse)").matches &&
+    (!!document.fullscreenEnabled || "showPopover" in HTMLElement.prototype)
+  );
 }
 
 /**
  * The box around a video player that owns full screen.
+ *
+ * The pop-up has its own "Full screen with zoom" button that puts this box full
+ * screen. iPhone, and some in-app browsers, have no full screen for a box, so
+ * there it is lifted over the whole window instead.
  *
  * Embedded players belong to other sites: when one of them goes full screen by
  * itself, the browser sends every touch to it, so nothing of ours can be used on
@@ -21,16 +38,45 @@ export function canZoom() {
  * A plain video file can't be taken over like that (the browser uses up the tap
  * on its own button), so it gets a full screen button of ours instead.
  */
-export function FullscreenFrame({ children }: { children: (ref: (el: HTMLElement | null) => void) => ReactNode }) {
+export function FullscreenFrame({
+  controls,
+  children,
+}: {
+  controls?: Ref<PlayerControls>;
+  children: (ref: (el: HTMLElement | null) => void) => ReactNode;
+}) {
   const frame = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLElement | null>(null);
   const [target, setTarget] = useState<HTMLElement | null>(null);
   const [full, setFull] = useState(false);
+  // filling the window where the browser has no full screen for us
+  const [lifted, setLifted] = useState(false);
 
   const ref = useCallback((el: HTMLElement | null) => {
     player.current = el;
     setTarget(el);
   }, []);
+
+  const enter = useCallback(() => {
+    const box = frame.current;
+    if (!box) return;
+    // The popover layer shows the box above everything without moving it in the
+    // page, so the video keeps playing
+    const lift = () => {
+      if (!box.showPopover || box.hasAttribute("popover")) return;
+      box.setAttribute("popover", "manual");
+      box.showPopover();
+      setLifted(true);
+    };
+    if (document.fullscreenEnabled) box.requestFullscreen().catch(lift);
+    else lift();
+  }, []);
+  const leave = () => {
+    if (!lifted) return void document.exitFullscreen().catch(() => {});
+    frame.current?.removeAttribute("popover");
+    setLifted(false);
+  };
+  useImperativeHandle(controls, () => ({ fullscreen: enter }), [enter]);
 
   useEffect(() => {
     // Desktop and iPhone can't lock rotation and just ignore it
@@ -103,17 +149,22 @@ export function FullscreenFrame({ children }: { children: (ref: (el: HTMLElement
   return (
     <div ref={frame} data-player-frame className="relative h-full w-full overflow-hidden bg-black">
       {children(ref)}
-      {target instanceof HTMLVideoElement && canZoom() && (
+      {target instanceof HTMLVideoElement && canZoom() && !full && !lifted && (
         <button
           type="button"
-          aria-label={full ? "Exit full screen" : "Full screen"}
+          aria-label="Full screen"
           className="absolute right-2 top-2 z-[5] rounded-full border border-white/40 bg-black/60 p-2 text-white"
-          onClick={() => void (full ? document.exitFullscreen() : frame.current?.requestFullscreen())}
+          onClick={enter}
         >
-          {full ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+          <Maximize className="h-4 w-4" />
         </button>
       )}
-      {full && target && <FullscreenZoom target={target} />}
+      {(full || lifted) && target && <FullscreenZoom target={target} onExit={leave} />}
+      {lifted && (
+        <span className="pointer-events-none absolute inset-x-0 bottom-[12%] mx-auto hidden w-fit rounded-full bg-black/70 px-3 py-1 text-xs text-white portrait:block">
+          Turn your phone sideways
+        </span>
+      )}
     </div>
   );
 }
@@ -139,11 +190,11 @@ function clamp({ scale, x, y }: View, target: HTMLElement): View {
 }
 
 /**
- * A "Zoom" button over the full screen video. Touches on an embedded player
+ * "Zoom" and "Exit" buttons over the full screen video. Touches on an embedded player
  * never reach this page, so while adjusting, a clear layer takes the pinch and
  * drag; "Done" hands the screen back to the player and keeps the zoom.
  */
-function FullscreenZoom({ target }: { target: HTMLElement }) {
+function FullscreenZoom({ target, onExit }: { target: HTMLElement; onExit: () => void }) {
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const [adjusting, setAdjusting] = useState(false);
   const [dim, setDim] = useState(false);
@@ -191,14 +242,18 @@ function FullscreenZoom({ target }: { target: HTMLElement }) {
 
   if (!adjusting) {
     return (
-      <button
-        type="button"
+      <div
         data-fullscreen-zoom
-        className={`${button} absolute left-1/2 top-2 z-10 -translate-x-1/2 transition-opacity duration-700 ${dim ? "opacity-30" : "opacity-90"}`}
-        onClick={() => setAdjusting(true)}
+        className={`absolute left-1/2 top-2 z-10 flex -translate-x-1/2 gap-2 whitespace-nowrap transition-opacity duration-700 ${dim ? "opacity-70" : "opacity-100"}`}
       >
-        {zoomed}
-      </button>
+        <button type="button" className={`${button} flex items-center gap-1.5`} onClick={() => setAdjusting(true)}>
+          <ZoomIn className="h-4 w-4" />
+          {zoomed}
+        </button>
+        <button type="button" aria-label="Exit full screen" className={button} onClick={onExit}>
+          <Minimize className="h-4 w-4" />
+        </button>
+      </div>
     );
   }
 
