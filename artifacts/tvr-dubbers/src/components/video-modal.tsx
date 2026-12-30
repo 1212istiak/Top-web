@@ -23,7 +23,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { SmartPlayer } from "@/components/smart-player";
-import { ZoomButton } from "@/components/zoom-button";
+import { FullscreenButton } from "@/components/fullscreen-button";
 import type { PlayerControls } from "@/components/fullscreen-frame";
 
 export type EpisodeNeighbors = { prev: number | null; next: number | null };
@@ -39,7 +39,7 @@ const PANEL_ANIM_CLASS: Record<PanelAnim, string> = {
 };
 
 const navBtn =
-  "h-9 px-2 sm:px-4 text-sm " +
+  "h-9 px-1.5 sm:px-4 text-xs sm:text-sm max-[379px]:[&_svg]:hidden " +
   "bg-white/60 backdrop-blur-3xl hover:bg-white/80 shadow-[0_12px_24px_-8px_rgba(15,23,42,0.38),0_3px_7px_rgba(15,23,42,0.12)] dark:bg-secondary dark:backdrop-blur-none dark:hover:bg-secondary/80 dark:shadow-none disabled:opacity-100 disabled:text-foreground/20 disabled:shadow-none";
 // Unavailable server tab: text fades to almost the background colour
 const unavailable = "disabled:opacity-100 disabled:text-foreground/20";
@@ -293,8 +293,6 @@ function PlayerPanel({
             </div>
 
             <div className="p-4 space-y-6 shrink-0">
-              {activeUrl && <ZoomButton player={player} />}
-
               {/* Server Switcher */}
               <div className="flex flex-nowrap items-center justify-between gap-2">
                 <Tabs value={activeServer} onValueChange={(v) => setServer(v as "primary" | "backup")} className="w-auto min-w-0 shrink">
@@ -304,7 +302,10 @@ function PlayerPanel({
                   </TabsList>
                 </Tabs>
                 
-                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 ml-auto">
+                <div className="flex shrink-0 items-center gap-1 sm:gap-2 ml-auto">
+                  {activeUrl && (
+                    <FullscreenButton player={player} className={cn(navBtn, "w-9 px-0 max-[379px]:[&_svg]:block")} />
+                  )}
                   <Button
                     variant="secondary"
                     className={navBtn}

@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SmartPlayer } from "@/components/smart-player";
-import { ZoomButton } from "@/components/zoom-button";
-import type { PlayerControls } from "@/components/fullscreen-frame";
+import { FullscreenButton } from "@/components/fullscreen-button";
+import { canZoom, type PlayerControls } from "@/components/fullscreen-frame";
 import { shatter } from "@/components/fx/shatter";
 
 export function TrailerModal({
@@ -62,16 +62,17 @@ export function TrailerModal({
           )}
         </div>
 
-        {activeUrl && <ZoomButton player={player} className="mx-4 w-auto last:mb-4" />}
-
-        {(primaryServerUrl && backupServerUrl) && (
-          <div className="p-4">
-            <Tabs value={server} onValueChange={(v) => setServer(v as "primary" | "backup")} className="w-[300px]">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="primary">Server 1</TabsTrigger>
-                <TabsTrigger value="backup">Server 2</TabsTrigger>
-              </TabsList>
-            </Tabs>
+        {activeUrl && (canZoom() || (primaryServerUrl && backupServerUrl)) && (
+          <div className="p-4 flex items-center justify-between gap-2">
+            {primaryServerUrl && backupServerUrl && (
+              <Tabs value={server} onValueChange={(v) => setServer(v as "primary" | "backup")} className="w-full min-w-0 max-w-[300px]">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="primary">Server 1</TabsTrigger>
+                  <TabsTrigger value="backup">Server 2</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            )}
+            <FullscreenButton player={player} className="ml-auto h-9 w-9 shrink-0 px-0" />
           </div>
         )}
       </DialogContent>

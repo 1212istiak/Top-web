@@ -109,7 +109,7 @@ export function SmartPlayer({
     return (
       <FullscreenFrame controls={controls}>
         {(ref) => (
-          // where zoom works, the frame's own full screen button replaces this one
+          // on phones the pop-up's full screen button replaces this one
           <video ref={ref} controls controlsList={canZoom() ? "nofullscreen" : undefined} className={className} src={normalized.src}>
             Your browser does not support the video tag.
           </video>
