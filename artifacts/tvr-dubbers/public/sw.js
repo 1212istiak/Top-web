@@ -16,7 +16,7 @@ self.addEventListener("install", (event) => {
     caches
       .open(SHELL)
       .then((cache) =>
-        cache.addAll([SCOPE, SCOPE + "manifest.webmanifest", SCOPE + "favicon.svg", SCOPE + "logo.png"]),
+        cache.addAll([SCOPE, SCOPE + "manifest.webmanifest", SCOPE + "favicon.ico", SCOPE + "logo.png"]),
       )
       .catch(() => undefined),
   );

@@ -14,6 +14,7 @@ const MIN = 0.5;
 const MAX = 4;
 const IDLE = 3000; // buttons fade this long after the last tap
 const DIAL_IDLE = 3000; // the dial closes this long after the finger lifts
+const PEEK = 6000; // after a tap, a zoomed video stays at normal size this long
 const clampZoom = (z: number) => Math.min(MAX, Math.max(MIN, z));
 const label = (z: number) => `${Number(z.toFixed(1))}×`;
 
@@ -28,6 +29,10 @@ function fillScale(target: HTMLElement) {
 /**
  * The buttons over our full screen: zoom and exit, bottom right. They fade to
  * almost nothing and come back when the video is tapped.
+ *
+ * Zooming scales the whole player, its own buttons and captions included, and
+ * nothing inside an embedded player can be scaled on its own. So a tap on a
+ * zoomed video puts it back to normal size for a moment, to use them.
  */
 export function FullscreenControls({
   frame,
@@ -44,6 +49,9 @@ export function FullscreenControls({
   const [dial, setDial] = useState(false);
   const [awake, setAwake] = useState(true);
   const [taps, setTaps] = useState(0);
+  const [peek, setPeek] = useState(0); // counts taps while shown at normal size; 0 = zoomed
+  const dialOpen = useRef(dial);
+  dialOpen.current = dial;
 
   const wake = useCallback(() => {
     setAwake(true);
@@ -51,10 +59,18 @@ export function FullscreenControls({
   }, []);
 
   useEffect(() => {
-    target.style.transform = zoom === 1 ? "" : `scale(${zoom})`;
-  }, [target, zoom]);
+    target.style.transform = zoom === 1 || peek ? "" : `scale(${zoom})`;
+    // gliding suits a tap; under a sliding finger it would only lag
+    target.style.transition = dial ? "" : "transform 200ms ease";
+  }, [target, zoom, peek, dial]);
   // Leaving full screen puts the player back to normal size
-  useEffect(() => () => void (target.style.transform = ""), [target]);
+  useEffect(() => () => void (target.style.transform = target.style.transition = ""), [target]);
+
+  useEffect(() => {
+    if (!peek) return;
+    const timer = setTimeout(() => setPeek(0), PEEK);
+    return () => clearTimeout(timer);
+  }, [peek]);
 
   useEffect(() => {
     if (!awake || dial) return;
@@ -68,9 +84,21 @@ export function FullscreenControls({
     const box = frame.current;
     if (!box) return;
     let later: ReturnType<typeof setTimeout>;
+    let closedDialAt = 0;
+    let ownTouchAt = 0;
     const tappedVideo = () => {
-      setDial(false);
       wake();
+      // a tap that closes the dial is only that; so is its second report
+      if (dialOpen.current) {
+        dialOpen.current = false;
+        closedDialAt = Date.now();
+        setDial(false);
+      } else if (Date.now() - closedDialAt > 1000) {
+        setPeek((n) => n + 1);
+      }
+    };
+    const onOwn = (e: Event) => {
+      if ((e.target as Element).closest("[data-fullscreen-controls]")) ownTouchAt = Date.now();
     };
     const onBlur = () => {
       clearTimeout(later);
@@ -90,17 +118,26 @@ export function FullscreenControls({
     let was = !!navigator.userActivation?.isActive;
     const poll = setInterval(() => {
       const is = !!navigator.userActivation?.isActive;
-      if (is && !was) wake();
+      // our own buttons count as activity too, but not as a tap on the video
+      if (is && !was) {
+        if (Date.now() - ownTouchAt > 1000) tappedVideo();
+        else wake();
+      }
       was = is;
     }, 250);
     box.focus({ preventScroll: true });
     window.addEventListener("blur", onBlur);
     box.addEventListener("pointerdown", onDown);
+    // a finger only counts as activity when it lifts, which can be seconds later
+    box.addEventListener("pointerdown", onOwn, true);
+    box.addEventListener("pointerup", onOwn, true);
     return () => {
       clearTimeout(later);
       clearInterval(poll);
       window.removeEventListener("blur", onBlur);
       box.removeEventListener("pointerdown", onDown);
+      box.removeEventListener("pointerdown", onOwn, true);
+      box.removeEventListener("pointerup", onOwn, true);
     };
   }, [frame, wake]);
 
@@ -121,7 +158,15 @@ export function FullscreenControls({
           data-awake={awake}
           className={`absolute bottom-[calc(env(safe-area-inset-bottom)+12px)] right-[calc(env(safe-area-inset-right)+12px)] z-10 flex gap-3 transition-opacity duration-300 ${awake ? "opacity-100" : "opacity-20"}`}
         >
-          <button type="button" aria-label="Zoom" className={round} onClick={() => setDial(true)}>
+          <button
+            type="button"
+            aria-label="Zoom"
+            className={round}
+            onClick={() => {
+              setPeek(0); // the dial shows the zoom it is changing
+              setDial(true);
+            }}
+          >
             {label(zoom)}
           </button>
           <button type="button" aria-label="Exit full screen" className={round} onClick={onExit}>

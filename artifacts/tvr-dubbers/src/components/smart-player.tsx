@@ -96,7 +96,9 @@ export function SmartPlayer({
             className={className}
             allowFullScreen
             allow="autoplay; fullscreen; picture-in-picture; monetization; encrypted-media"
-            sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-presentation"
+            // a link that opens from the player (YouTube's end-screen cards) has to
+            // open as a normal tab: kept in the sandbox, YouTube refuses to load
+            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-presentation"
           />
         )}
       </FullscreenFrame>
