@@ -25,6 +25,8 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      {/* the same page with an episode's pop-up open */}
+      <Route path="/episode/:slug" component={Home} />
       <Route path="/admin" component={AdminPage} />
       <Route path="/privacy" component={PrivacyPage} />
       <Route path="/terms" component={TermsPage} />

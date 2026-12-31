@@ -50,7 +50,11 @@ async function networkFirstShell(request) {
       fetch(request),
       new Promise((_, reject) => setTimeout(() => reject(new Error("slow")), 5000)),
     ]);
-    if (fresh && fresh.ok) cache.put(SCOPE, fresh.clone());
+    // an episode page carries its own title, so it isn't kept as the site's page
+    const isPage = fresh.headers.get("content-type")?.includes("text/html");
+    if (fresh.ok && isPage && !new URL(request.url).pathname.includes("/episode/")) {
+      cache.put(SCOPE, fresh.clone());
+    }
     return fresh;
   } catch (err) {
     const saved = await cache.match(SCOPE);

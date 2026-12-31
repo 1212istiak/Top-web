@@ -17,6 +17,7 @@ import { InertiaLayer } from "@/components/inertia-layer";
 import { SideCarousel } from "@/components/side-carousel";
 import { EpisodeTile, SpecialTile, type TileEpisode } from "@/components/episode-tile";
 import { useT } from "@/lib/i18n";
+import { useEpisodeRoute } from "@/hooks/use-episode-route";
 import { BorderBeam } from "border-beam";
 import { MetalPill } from "@/components/fx/metal-ring";
 import { useHtmlTheme } from "@/hooks/use-html-theme";
@@ -50,14 +51,20 @@ export function Home() {
   const htmlTheme = useHtmlTheme();
   const { data: settings } = useGetSettings();
   const { data: trailer } = useGetTrailer();
-  const { data: allEpisodes, isLoading: isEpisodesLoading } = useListEpisodes();
+  const { data: allEpisodes, isLoading: isEpisodesLoading, isFetchedAfterMount, isSuccess } = useListEpisodes();
   const { data: specialEpisodes } = useListEpisodes({ special: "true" });
 
-  const [activeEpisodeId, setActiveEpisodeId] = useState<number | null>(null);
   const [showSpecialModal, setShowSpecialModal] = useState(false);
   const [showTrailerModal, setShowTrailerModal] = useState(false);
   const [selectedGenre, setSelectedGenre] = useState<string>("All");
   const [sortByGenre, setSortByGenre] = useState(false);
+
+  // which episode is open comes from the address, so each one has its own link
+  const {
+    activeId: activeEpisodeId,
+    open: setActiveEpisodeId,
+    close: closeEpisode,
+  } = useEpisodeRoute(allEpisodes, isSuccess && isFetchedAfterMount);
 
   const regularEpisodes = useMemo(() => allEpisodes?.filter((ep) => !ep.isSpecial) || [], [allEpisodes]);
 
@@ -410,7 +417,7 @@ export function Home() {
 
       <VideoModal
         episodeId={activeEpisodeId}
-        onClose={() => setActiveEpisodeId(null)}
+        onClose={closeEpisode}
         onNavigate={setActiveEpisodeId}
         getNeighbors={getNeighbors}
       />

@@ -24,6 +24,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { SmartPlayer } from "@/components/smart-player";
 import { FullscreenButton } from "@/components/fullscreen-button";
+import { ShareEpisode } from "@/components/share-episode";
 import type { PlayerControls } from "@/components/fullscreen-frame";
 
 export type EpisodeNeighbors = { prev: number | null; next: number | null };
@@ -269,8 +270,11 @@ function PlayerPanel({
               </span>
               {episode?.title}
             </h2>
-            {episode?.season && (
-              <p className="text-muted-foreground text-sm mt-1">Season {episode.season}</p>
+            {episode && (
+              <div className="text-muted-foreground text-sm mt-1 flex items-center gap-3">
+                {episode.season ? <span>Season {episode.season}</span> : null}
+                <ShareEpisode episode={episode} />
+              </div>
             )}
           </div>
         </div>

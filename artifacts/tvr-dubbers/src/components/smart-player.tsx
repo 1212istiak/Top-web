@@ -91,6 +91,8 @@ export function SmartPlayer({
       <FullscreenFrame controls={controls}>
         {(ref) => (
           <iframe
+            // a new frame for a new server: changing the old one would add a step to "back"
+            key={trimmed}
             ref={ref}
             srcDoc={buildSandboxDoc(trimmed)}
             className={className}
@@ -124,6 +126,7 @@ export function SmartPlayer({
     <FullscreenFrame controls={controls}>
       {(ref) => (
         <iframe
+          key={normalized.src}
           ref={ref}
           src={normalized.src}
           className={className}

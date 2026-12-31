@@ -1,9 +1,16 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tvr-dubber",
+  "name": "tvr",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-07-27",
   "assets": {
     "directory": "./dist/public",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    // only these run the worker; everything else is a plain file
+    "run_worker_first": ["/episode/*", "/sitemap.xml", "/privacy", "/terms"]
+  },
+  "vars": {
+    "API_URL": "https://tvr-dubber.onrender.com"
   }
 }
