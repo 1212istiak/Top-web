@@ -55,6 +55,16 @@ const youtubeId = (episode: Episode) =>
     .map((s) => /(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(s ?? "")?.[1])
     .find(Boolean);
 
+// Facebook and Messenger show a picture on a link's first share only when the
+// page states its size. Cloudinary can make a small copy of a known size.
+const CARD = { width: 1200, height: 675 };
+function cardImage(src: string) {
+  const [, base, file] = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/.exec(src) ?? [];
+  if (!base) return null;
+  // padded rather than cropped, so no part of the thumbnail is cut off
+  return `${base}c_pad,b_black,w_${CARD.width},h_${CARD.height},q_auto:good,f_jpg/${file}`;
+}
+
 function withEpisode(page: Response, episode: Episode) {
   const { title, description } = episodeMeta(episode);
   const url = SITE.url + episodePath(episode.id, episode);
@@ -77,13 +87,14 @@ function withEpisode(page: Response, episode: Episode) {
     .on("script#faq-data", remove); // the questions belong to the home page
 
   if (thumbnail) {
+    const card = cardImage(thumbnail);
     rewriter = rewriter
-      .on('meta[property="og:image"]', attribute("content", thumbnail))
-      .on('meta[name="twitter:image"]', attribute("content", thumbnail))
+      .on('meta[property="og:image"]', attribute("content", card ?? thumbnail))
+      .on('meta[name="twitter:image"]', attribute("content", card ?? thumbnail))
       .on('meta[property="og:image:alt"]', attribute("content", title))
-      // those sizes describe the site's own picture
-      .on('meta[property="og:image:width"]', remove)
-      .on('meta[property="og:image:height"]', remove);
+      // the sizes in the file describe the site's own picture; a wrong one is worse than none
+      .on('meta[property="og:image:width"]', card ? attribute("content", String(CARD.width)) : remove)
+      .on('meta[property="og:image:height"]', card ? attribute("content", String(CARD.height)) : remove);
   }
 
   if (thumbnail && video && episode.createdAt) {
