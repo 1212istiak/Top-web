@@ -1,8 +1,15 @@
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 import { Play } from "lucide-react";
 import { format, differenceInSeconds } from "date-fns";
 import { useYouTubeViews } from "@/lib/youtube-views";
 import { useT } from "@/lib/i18n";
+import { episodePath } from "@/lib/episode-meta";
 
 // Image that loads when it comes near the screen, or straight away when `eager`.
 export function LazyImage({ src, alt, className, eager = false }: { src: string; alt: string; className?: string; eager?: boolean }) {
@@ -42,6 +49,7 @@ export function LazyImage({ src, alt, className, eager = false }: { src: string;
 export type TileEpisode = {
   id: number;
   episodeNumber: number | string;
+  season?: number | null;
   title: string;
   genre?: string | null;
   thumbnailUrl?: string | null;
@@ -50,6 +58,27 @@ export type TileEpisode = {
 };
 
 type SpotlightHandler = (e: ReactMouseEvent<HTMLElement>) => void;
+
+// A card is a real link to the episode's page, so Google can follow it. A plain
+// tap still opens the pop-up right here, without loading a page.
+function episodeLink(ep: TileEpisode, onSelect: (id: number) => void) {
+  return {
+    href: import.meta.env.BASE_URL.replace(/\/$/, "") + episodePath(ep.id, ep),
+    // the browser's own link dragging would take over a swipe or mouse drag
+    draggable: false,
+    onClick: (e: ReactMouseEvent) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // a new tab or window was asked for
+      e.preventDefault();
+      onSelect(ep.id);
+    },
+    // Enter follows a link by itself; Space does not
+    onKeyDown: (e: ReactKeyboardEvent) => {
+      if (e.key !== " ") return;
+      e.preventDefault();
+      onSelect(ep.id);
+    },
+  };
+}
 
 /** Full episode card (thumbnail, badges, title, date, views). Same look in the grid and in the rows. */
 export function EpisodeTile({
@@ -76,17 +105,10 @@ export function EpisodeTile({
   const isLastWatched = lastWatchedId === ep.id.toString();
 
   return (
-    <div
-      onClick={() => onSelect(ep.id)}
-      role="button"
+    <a
+      {...episodeLink(ep, onSelect)}
       tabIndex={focusable ? 0 : -1}
       aria-label={`Play episode ${ep.episodeNumber}: ${ep.title}`}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect(ep.id);
-        }
-      }}
       onMouseMove={onSpotlightMove}
       className="group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 liquid-tile rounded-3xl overflow-hidden cursor-pointer relative flex flex-col spotlight h-full p-2.5"
     >
@@ -137,7 +159,7 @@ export function EpisodeTile({
           </span>
         </div>
       </div>
-    </div>
+    </a>
   );
 }
 
@@ -160,18 +182,11 @@ export function SpecialTile({
 }) {
   const t = useT();
   return (
-    <div
-      className="group relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 liquid-tile liquid-wide rounded-2xl overflow-hidden cursor-pointer spotlight p-1.5"
-      onClick={() => onSelect(ep.id)}
-      role="button"
+    <a
+      className="group block relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 liquid-tile liquid-wide rounded-2xl overflow-hidden cursor-pointer spotlight p-1.5"
+      {...episodeLink(ep, onSelect)}
       tabIndex={focusable ? 0 : -1}
       aria-label={`Play episode ${ep.episodeNumber}: ${ep.title}`}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect(ep.id);
-        }
-      }}
       onMouseMove={onSpotlightMove}
     >
       <div className={`liquid-thumb relative rounded-xl overflow-hidden ${wide ? "aspect-[4/3]" : "aspect-video"}`}>
@@ -191,6 +206,6 @@ export function SpecialTile({
           </div>
         </div>
       </div>
-    </div>
+    </a>
   );
 }
