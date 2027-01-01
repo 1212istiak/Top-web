@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useGetSettings } from "@workspace/api-client-react";
 import { usePageMeta } from "@/hooks/use-page-meta";
 
-const LAST_UPDATED = "13 November 2026";
+const LAST_UPDATED = "2 January 2027";
 
 function LegalLayout({ title, children }: { title: string; children: ReactNode }) {
   const { data: settings } = useGetSettings();
@@ -100,9 +100,11 @@ export function PrivacyPage() {
         <p>The site saves a few small items in your browser's local storage on your own device:</p>
         <ul>
           <li>Your light or dark theme choice.</li>
-          <li>Your language choice for the about text (English or Bengali).</li>
+          <li>Your language choice (English or Bengali).</li>
+          <li>Whether you have already seen the opening animation.</li>
           <li>The last episode you opened, so the site can show a Resume tag.</li>
           <li>The random visitor ID used for reactions.</li>
+          <li>Copies of the site's pages and episode lists, so it opens faster and can show them offline.</li>
         </ul>
         <p>You can clear these at any time from your browser settings. The site still works without them.</p>
       </section>
@@ -120,8 +122,12 @@ export function PrivacyPage() {
         <ul>
           <li>
             <strong className="text-foreground">Video players.</strong> Episodes play through embedded players from
-            services such as Dailymotion and Rumble. When a player loads, that service can receive your IP address,
-            set its own cookies, and show ads. Their own privacy policies apply to that data.
+            services such as YouTube, Dailymotion and Rumble. A player loads only when you open a video. That
+            service can then receive your IP address, set its own cookies, and show ads. Their own privacy policies apply to that data.
+          </li>
+          <li>
+            <strong className="text-foreground">Pictures.</strong> Thumbnails load from Cloudinary, which means your
+            browser contacts Cloudinary's servers.
           </li>
           <li>
             <strong className="text-foreground">Fonts.</strong> Page fonts load from Google Fonts, which means your
