@@ -164,14 +164,17 @@ export function SparkleBackground() {
     };
 
     // ---------- stars ----------
-    const starCount = lowEnd ? 20 : phone ? 34 : 52;
+    // 50 on every screen: with fewer, a phone rarely gets two close enough to link
+    const starCount = lowEnd ? 20 : 50;
+    // stars drift a little slower on a phone and faster on a big screen
+    const drift = phone ? 0.7 : 1.5;
     const stars: Star[] = Array.from({ length: starCount }).map((_, i) => {
       const bright = i % 5 === 0;
       const fast = i % 4 === 1;
       const heading = Math.random() * Math.PI * 2;
       const pace = (0.4 + Math.random() * 0.6) * 60;
-      const bvx = fast ? Math.cos(heading) * pace : (Math.random() - 0.5) * 12;
-      const bvy = fast ? Math.sin(heading) * pace : (Math.random() - 0.5) * 12;
+      const bvx = (fast ? Math.cos(heading) * pace : (Math.random() - 0.5) * 12) * drift;
+      const bvy = (fast ? Math.sin(heading) * pace : (Math.random() - 0.5) * 12) * drift;
       const min = bright ? 0.55 : 0.25;
       const max = bright ? 1 : 0.95;
       return {
@@ -659,9 +662,9 @@ export function SparkleBackground() {
         ctx.fill();
       }
 
-      // faint constellation lines
+      // constellation lines between stars that drift close together
       if (!lowEnd) {
-        const LINK = phone ? 90 : 110;
+        const LINK = 110;
         ctx.lineWidth = 0.6;
         for (let i = 0; i < stars.length; i++) {
           const a = stars[i];
