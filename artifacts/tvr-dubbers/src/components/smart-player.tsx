@@ -23,6 +23,12 @@ function looksLikeHtmlEmbed(value: string): boolean {
   return /<\s*(iframe|script|div|embed|object)\b/i.test(value);
 }
 
+// YouTube's privacy-enhanced player: the same video, but watching it here does not
+// personalise the viewer's recommendations or ads
+const YOUTUBE_EMBED = "https://www.youtube-nocookie.com/embed/";
+// the same address inside embed code an admin pasted
+const PASTED_YOUTUBE_EMBED = /(?:https?:)?\/\/(?:www\.)?youtube\.com\/embed\//gi;
+
 const VIDEO_FILE_EXT = /\.(mp4|webm|ogg|mov|m3u8)(\?.*)?$/i;
 
 function normalizePlainUrl(raw: string): { kind: "video" | "iframe"; src: string } {
@@ -30,7 +36,7 @@ function normalizePlainUrl(raw: string): { kind: "video" | "iframe"; src: string
 
   // YouTube (watch, shorts, youtu.be, or already /embed/)
   let m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/i);
-  if (m) return { kind: "iframe", src: `https://www.youtube.com/embed/${m[1]}` };
+  if (m) return { kind: "iframe", src: `${YOUTUBE_EMBED}${m[1]}` };
 
   // Dailymotion (watch, dai.ly short link, or already /embed/video/)
   m = url.match(/dailymotion\.com\/(?:video|embed\/video)\/([a-zA-Z0-9]+)/i) || url.match(/dai\.ly\/([a-zA-Z0-9]+)/i);
@@ -68,7 +74,7 @@ function buildSandboxDoc(rawHtml: string): string {
   return `<!DOCTYPE html><html><head><meta charset="utf-8" /><style>
 html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden;}
 iframe,video,embed,object{width:100%;height:100%;border:0;display:block;}
-</style></head><body>${rawHtml}</body></html>`;
+</style></head><body>${rawHtml.replace(PASTED_YOUTUBE_EMBED, YOUTUBE_EMBED)}</body></html>`;
 }
 
 export function SmartPlayer({

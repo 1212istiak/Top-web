@@ -123,7 +123,7 @@ export function PrivacyPage() {
           <li>
             <strong className="text-foreground">Video players.</strong> Episodes play through embedded players from
             services such as YouTube, Dailymotion and Rumble. A player loads only when you open a video. That
-            service can then receive your IP address, set its own cookies, and show ads. Their own privacy policies apply to that data.
+            service can then receive your IP address, set its own cookies, and show ads. YouTube videos play in YouTube's privacy-enhanced mode. Their own privacy policies apply to that data.
           </li>
           <li>
             <strong className="text-foreground">Pictures.</strong> Thumbnails load from Cloudinary, which means your
